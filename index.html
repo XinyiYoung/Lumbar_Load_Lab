@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用体型、姿势与支撑参数比较成人 L4/L5 腰椎静态受力。">
+  <title>成人腰椎受力实验室 · Lumbar Load Lab</title>
+  <style>
+#lumbar-load-lab {
+  --ll-neutral: var(--foreground, #231d33);
+  --ll-muted: var(--muted-foreground, #625b75);
+  --ll-bg: var(--background, #fcfbf8);
+  --ll-surface: var(--card, #ffffff);
+  --ll-border: var(--border, #dfd8ec);
+  --ll-bone: var(--viz-series-5, var(--purple, #7c5fc0));
+  --ll-gold: var(--viz-series-4, var(--red, #bc3f71));
+  --ll-teal: color-mix(in srgb, var(--yellow, #8c6318) 66%, var(--ll-neutral));
+  --ll-violet: var(--purple, #543794);
+  --ll-accent: var(--ring, #6b48b5);
+  --ll-track-bg: color-mix(in srgb, var(--ll-muted) 16%, transparent);
+  --ll-zone-low: var(--zone-low, #6b48b5);
+  --ll-zone-mid: var(--zone-mid, #b87414);
+  --ll-zone-high: var(--zone-high, #c03566);
+  display: grid;
+  gap: calc(var(--font-size-base, 14px) * 1.15);
+  color: var(--ll-neutral);
+}
+#lumbar-load-lab [hidden] { display: none !important; }
+#lumbar-load-lab h1, #lumbar-load-lab h2, #lumbar-load-lab p { margin: 0; }
+#lumbar-load-lab .ll-header { display: grid; gap: 4px; padding-inline-end: 80px; }
+#lumbar-load-lab .ll-eyebrow {
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .06em;
+  color: var(--ll-accent);
+}
+#lumbar-load-lab .ll-picker, #lumbar-load-lab .ll-modes, #lumbar-load-lab .ll-legend,
+#lumbar-load-lab .ll-compare-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#lumbar-load-lab .ll-picker select, #lumbar-load-lab .ll-compare-top select { width: auto; max-width: 100%; }
+#lumbar-load-lab .ll-workbench { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(16px, 2.8vw, 28px); align-items: start; }
+#lumbar-load-lab .ll-scene, #lumbar-load-lab .ll-fields, #lumbar-load-lab .ll-controls,
+#lumbar-load-lab .ll-compare { display: grid; align-content: start; gap: 12px; min-width: 0; }
+#lumbar-load-lab .ll-controls { gap: 18px; }
+#lumbar-load-lab .ll-fields + .ll-fields { border-top: 1px solid var(--ll-border); padding-top: 15px; }
+#lumbar-load-lab .ll-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#lumbar-load-lab .ll-step-tag {
+  font-size: .72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  color: var(--ll-muted);
+  opacity: .72;
+}
+#lumbar-load-lab .ll-dimensions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+#lumbar-load-lab .ll-dimensions label, #lumbar-load-lab .ll-field-box { display: grid; align-content: start; gap: 6px; margin: 0; min-width: 0; }
+#lumbar-load-lab .ll-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .84rem;
+  line-height: 1.35;
+}
+#lumbar-load-lab .ll-val { font-size: .82rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#lumbar-load-lab .ll-dimensions input, #lumbar-load-lab .ll-dimensions select { display: block; width: 100%; margin: 0; }
+#lumbar-load-lab .ll-fields > label > .form-select { display: block; width: 100%; margin-top: 6px; }
+#lumbar-load-lab .ll-sex-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+#lumbar-load-lab .ll-sex-toggle .btn { padding-inline: 6px; white-space: nowrap; }
+#lumbar-load-lab .ll-callout {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ll-accent) 6%, var(--ll-bg));
+  border: 1px solid color-mix(in srgb, var(--ll-border) 80%, transparent);
+  line-height: 1.5;
+}
+#lumbar-load-lab .ll-advanced summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .84rem;
+  font-weight: 500;
+  list-style: none;
+  user-select: none;
+}
+#lumbar-load-lab .ll-advanced summary::-webkit-details-marker { display: none; }
+#lumbar-load-lab .ll-advanced summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .18s ease;
+  margin-inline-end: 2px;
+}
+#lumbar-load-lab .ll-advanced[open] summary::before { transform: rotate(45deg) translateY(-1px); }
+#lumbar-load-lab .ll-advanced .ll-dimensions { margin-block: 12px 8px; }
+
+#lumbar-load-lab .ll-stage {
+  display: grid;
+  border: 1px solid var(--ll-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--ll-surface);
+}
+#lumbar-load-lab .ll-art { position: relative; min-width: 0; }
+#lumbar-load-lab canvas { display: block; width: 100%; height: clamp(260px, 44vw, 390px); }
+#lumbar-load-lab .ll-plane {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  color: var(--ll-muted);
+  background: color-mix(in srgb, var(--ll-surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ll-border) 85%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#lumbar-load-lab .ll-legend {
+  padding: 9px 14px;
+  border-top: 1px solid var(--ll-border);
+  background: color-mix(in srgb, var(--ll-bg) 55%, var(--ll-surface));
+  justify-content: space-between;
+  column-gap: 14px;
+  row-gap: 6px;
+  color: var(--ll-muted);
+  font-size: .78rem;
+}
+#lumbar-load-lab .ll-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#lumbar-load-lab .ll-legend strong { font-weight: 600; color: var(--ll-neutral); }
+#lumbar-load-lab .ll-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+#lumbar-load-lab .ll-focus { background: var(--ll-gold); }
+#lumbar-load-lab .ll-gravity { background: var(--ll-muted); }
+#lumbar-load-lab .ll-support { background: var(--ll-teal); }
+#lumbar-load-lab .ll-reaction { background: var(--ll-violet); }
+
+#lumbar-load-lab .ll-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#lumbar-load-lab .ll-metrics .viz-stat-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; line-height: 1.15; }
+#lumbar-load-lab .ll-metrics .ll-unit { font-size: .76rem; font-weight: 500; opacity: .72; }
+
+#lumbar-load-lab .ll-tolerance { display: grid; gap: 8px; }
+#lumbar-load-lab .ll-tolerance-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#lumbar-load-lab .ll-tolerance-title { font-size: .84rem; font-weight: 500; }
+#lumbar-load-lab .ll-tolerance-pct {
+  font-size: .88rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ll-zone-low) 13%, transparent);
+  color: var(--ll-zone-low);
+}
+#lumbar-load-lab .ll-tolerance[data-zone="mid"] .ll-tolerance-pct {
+  background: color-mix(in srgb, var(--ll-zone-mid) 15%, transparent);
+  color: var(--ll-zone-mid);
+}
+#lumbar-load-lab .ll-tolerance[data-zone="high"] .ll-tolerance-pct {
+  background: color-mix(in srgb, var(--ll-zone-high) 15%, transparent);
+  color: var(--ll-zone-high);
+}
+#lumbar-load-lab .ll-tolerance[data-zone="none"] .ll-tolerance-pct {
+  background: var(--ll-track-bg);
+  color: var(--ll-muted);
+}
+#lumbar-load-lab .ll-tolerance-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ll-track-bg);
+  overflow: hidden;
+}
+#lumbar-load-lab .ll-tolerance-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--ll-zone-low);
+  transition: width .24s ease, background-color .24s ease;
+}
+#lumbar-load-lab .ll-tolerance[data-zone="mid"] .ll-tolerance-fill { background: var(--ll-zone-mid); }
+#lumbar-load-lab .ll-tolerance[data-zone="high"] .ll-tolerance-fill { background: var(--ll-zone-high); }
+#lumbar-load-lab .ll-tolerance-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--ll-surface) 75%, transparent);
+}
+#lumbar-load-lab .ll-tolerance-note { line-height: 1.48; }
+
+#lumbar-load-lab .ll-compare-top { justify-content: space-between; }
+#lumbar-load-lab .ll-compare-top > div { display: grid; gap: 2px; }
+#lumbar-load-lab .ll-bar-list { display: grid; gap: 4px; }
+#lumbar-load-lab .ll-bar-row {
+  display: grid;
+  grid-template-columns: minmax(104px, 146px) minmax(40px, 1fr) 6.4em;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ll-neutral);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#lumbar-load-lab .ll-bar-row:hover { background: color-mix(in srgb, var(--ll-accent) 6%, transparent); }
+#lumbar-load-lab .ll-bar-row.is-current {
+  background: color-mix(in srgb, var(--ll-accent) 11%, transparent);
+  border-color: color-mix(in srgb, var(--ll-accent) 28%, transparent);
+}
+#lumbar-load-lab .ll-bar-head { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+#lumbar-load-lab .ll-mode-tag {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border-radius: 6px;
+  font-size: .7rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ll-bone) 14%, transparent);
+  color: var(--ll-violet);
+}
+#lumbar-load-lab .ll-mode-tag[data-mode-tag="stand"] {
+  background: color-mix(in srgb, var(--ll-gold) 14%, transparent);
+  color: var(--ll-gold);
+}
+#lumbar-load-lab .ll-mode-tag[data-mode-tag="lie"] {
+  background: color-mix(in srgb, var(--ll-teal) 15%, transparent);
+  color: var(--ll-teal);
+}
+#lumbar-load-lab .ll-bar-name { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lumbar-load-lab .ll-bar-row.is-current .ll-bar-name { font-weight: 600; color: var(--ll-violet); }
+#lumbar-load-lab .ll-bar-value { text-align: end; white-space: nowrap; font-size: .88rem; color: var(--ll-muted); }
+#lumbar-load-lab .ll-bar-row.is-current .ll-bar-value { font-weight: 600; color: var(--ll-neutral); }
+#lumbar-load-lab .ll-track {
+  display: block;
+  height: 9px;
+  position: relative;
+  background: var(--ll-track-bg);
+  border-radius: 999px;
+}
+#lumbar-load-lab .ll-barsigned .ll-track::after {
+  content: '';
+  position: absolute;
+  inset: -3px auto -3px 50%;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--ll-muted) 65%, transparent);
+  border-radius: 1px;
+}
+#lumbar-load-lab .ll-bar {
+  position: absolute;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ll-bone);
+  opacity: .42;
+  transition: width .22s ease, left .22s ease, opacity .18s ease;
+}
+#lumbar-load-lab .ll-bar-row.is-current .ll-bar {
+  opacity: 1;
+  background: linear-gradient(90deg, var(--ll-bone), var(--ll-violet));
+}
+
+@media (max-width: 680px) { #lumbar-load-lab .ll-workbench { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) {
+  #lumbar-load-lab .ll-bar-row { grid-template-columns: 92px minmax(24px, 1fr) 5.6em; gap: 8px; padding-inline: 7px; }
+  #lumbar-load-lab .ll-dimensions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lumbar-load-lab .ll-bar, #lumbar-load-lab .ll-tolerance-fill,
+  #lumbar-load-lab .ll-advanced summary::before { transition: none; }
+}
+
+:root {
+  color-scheme: light;
+  --page: #f8f6fc;
+  --background: #ffffff;
+  --foreground: #231d33;
+  --muted-foreground: #625b75;
+  --card: #ffffff;
+  --card-foreground: #29213c;
+  --border: #e5def2;
+  --border-strong: #cfc1e8;
+  --input: #f3eefb;
+  --ring: #6b48b5;
+  --viz-series-5: #7c5fc0;
+  --viz-series-4: #bc3f71;
+  --orange: #bc3f71;
+  --green: #8c6318;
+  --purple: #543794;
+  --lavender: #f4effd;
+  --lavender-border: #d5c6f0;
+  --blush: #fdf1f6;
+  --blush-border: #ecc8d8;
+  --butter: #fdf6e3;
+  --butter-border: #e8d6a3;
+  --link: #583c99;
+  --stage-tint: #f2ecfc;
+  --stage-grid: rgba(107, 72, 181, .085);
+  --shadow-soft: 0 10px 30px rgba(74, 52, 122, .06);
+  --shadow-pill: 0 1px 3px rgba(35, 29, 51, .10);
+  --zone-low: #6b48b5;
+  --zone-mid: #b87414;
+  --zone-high: #c03566;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75l3.5-3.5' fill='none' stroke='%23625b75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --font-size-base: 16px;
+  font: 400 16px/1.55 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  background: var(--page);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #13111c;
+  --background: #1a1726;
+  --foreground: #ece8f6;
+  --muted-foreground: #a59dbc;
+  --card: #1d192a;
+  --card-foreground: #ece8f6;
+  --border: #2f2a42;
+  --border-strong: #463f63;
+  --input: #272238;
+  --ring: #a689f0;
+  --viz-series-5: #9c82dc;
+  --viz-series-4: #e06b98;
+  --orange: #e06b98;
+  --green: #d4a64a;
+  --purple: #bfa8f5;
+  --lavender: #27203d;
+  --lavender-border: #443769;
+  --blush: #341d2b;
+  --blush-border: #5f314a;
+  --butter: #2f2719;
+  --butter-border: #594927;
+  --link: #bda6f6;
+  --stage-tint: #251f39;
+  --stage-grid: rgba(166, 137, 240, .10);
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, .28);
+  --shadow-pill: 0 1px 4px rgba(0, 0, 0, .35);
+  --zone-low: #9c82dc;
+  --zone-mid: #dfa23c;
+  --zone-high: #e6648e;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75l3.5-3.5' fill='none' stroke='%23a59dbc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; background: var(--page); color: var(--foreground); transition: background-color .2s ease, color .2s ease; }
+button, input, select { font: inherit; }
+button, select, summary { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+a { color: var(--link); text-underline-offset: .24em; }
+
+.site-wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: clamp(18px, 3.2vw, 32px);
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.site-brand::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--orange);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.site-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; font-size: .92rem; }
+.site-header nav a, .site-footer a { color: var(--muted-foreground); text-decoration: none; }
+.site-header nav a:hover, .site-footer a:hover { color: var(--link); text-decoration: underline; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: .84rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
+.theme-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--ring), var(--purple));
+  box-shadow: inset -3px -2px 0 0 var(--card);
+}
+:root[data-theme="dark"] .theme-icon {
+  background: var(--green);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 30%, transparent);
+}
+.site-footer {
+  color: var(--muted-foreground);
+  padding-block: 21px 32px;
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  font-size: 14px;
+}
+
+#lumbar-load-lab {
+  --ll-bone: var(--viz-series-5);
+  --ll-gold: var(--orange);
+  --ll-teal: var(--green);
+  gap: 20px;
+}
+#lumbar-load-lab h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+#lumbar-load-lab h2 { font-size: 1rem; font-weight: 600; letter-spacing: -.005em; }
+#lumbar-load-lab .ll-header { padding-inline-end: 0; gap: 6px; }
+#lumbar-load-lab .ll-picker { gap: 12px; }
+#lumbar-load-lab .ll-stage { box-shadow: var(--shadow-soft); }
+#lumbar-load-lab .ll-art {
+  background:
+    radial-gradient(circle at 46% 48%, var(--stage-tint) 0%, transparent 72%),
+    radial-gradient(var(--stage-grid) 1px, transparent 1px),
+    var(--background);
+  background-size: 100% 100%, 22px 22px, 100% 100%;
+}
+#lumbar-load-lab canvas { height: clamp(275px, 44vw, 430px); }
+#lumbar-load-lab .ll-controls {
+  gap: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+}
+#lumbar-load-lab .ll-fields { gap: 13px; }
+#lumbar-load-lab .ll-fields + .ll-fields { padding-top: 16px; }
+#lumbar-load-lab .ll-val { color: var(--link); }
+#lumbar-load-lab .ll-advanced { border-top: 1px solid var(--border); padding-top: 11px; }
+#lumbar-load-lab .ll-advanced summary { color: var(--muted-foreground); }
+#lumbar-load-lab .ll-advanced summary:hover { color: var(--foreground); }
+#lumbar-load-lab .ll-metrics { gap: 10px; }
+#lumbar-load-lab .ll-stat-axial { border-color: var(--lavender-border); background: var(--lavender); }
+#lumbar-load-lab .ll-stat-axial .viz-stat-value { color: var(--purple); }
+#lumbar-load-lab .ll-stat-shear { border-color: var(--blush-border); background: var(--blush); }
+#lumbar-load-lab .ll-stat-moment { border-color: var(--butter-border); background: var(--butter); }
+#lumbar-load-lab .ll-compare {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(16px, 2.4vw, 24px);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+}
+
+.ll-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--input);
+}
+.ll-segmented .btn {
+  min-height: 32px;
+  padding-inline: 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: .9rem;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.ll-segmented .btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--card) 55%, transparent); }
+.ll-segmented .btn[aria-pressed="true"] {
+  color: var(--purple);
+  background: var(--card);
+  border-color: var(--lavender-border);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.btn, .form-select {
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 38px;
+  padding-inline: 13px;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.btn:hover, .form-select:hover { background: var(--input); border-color: var(--border-strong); }
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 12px 34px;
+  background-color: var(--card);
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 12px;
+}
+
+.form-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.form-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ring) var(--pct, 0%), var(--ll-track-bg) var(--pct, 0%));
+}
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2.5px solid var(--ring);
+  box-shadow: 0 1px 4px rgba(35, 29, 51, .22);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.form-range:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 16%, transparent); }
+.form-range:active::-webkit-slider-thumb { transform: scale(1.16); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ring) 22%, transparent); }
+.form-range::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ll-track-bg);
+}
+.form-range::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ring);
+}
+.form-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2.5px solid var(--ring);
+  box-shadow: 0 1px 4px rgba(35, 29, 51, .22);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.card {
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+.viz-stat { display: grid; align-content: space-between; gap: 5px; }
+.viz-stat > span { font-size: .8rem; font-weight: 500; color: var(--muted-foreground); }
+.viz-stat-value { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 600; letter-spacing: -.02em; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.text-small { font-size: .81rem; }
+.text-muted { color: var(--muted-foreground); }
+.form-label { display: block; font-size: .86rem; }
+.form-check { display: flex; align-items: center; gap: 8px; width: fit-content; font-size: .88rem; cursor: pointer; }
+.form-check-input { accent-color: var(--ring); width: 15px; height: 15px; }
+
+@media (max-width: 760px) {
+  .site-wrap { width: calc(100% - 28px); }
+  #lumbar-load-lab .ll-workbench { grid-template-columns: minmax(0, 1fr); }
+  #lumbar-load-lab .ll-controls { padding: 16px; }
+}
+@media (max-width: 400px) {
+  #lumbar-load-lab .ll-metrics .card { padding: 10px; }
+  #lumbar-load-lab .ll-picker { gap: 8px; }
+}
+@media (pointer: coarse) {
+  .btn, .form-select, summary { min-height: 44px; }
+  .ll-segmented .btn { min-height: 38px; }
+  .form-range { height: 34px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="site-header">
+      <a href="#lumbar-load-lab" class="site-brand">Lumbar Load Lab</a>
+      <nav aria-label="项目资料">
+        <a href="docs/model.md">模型与公式</a>
+        <a href="media/demo.webm">演示视频</a>
+        <button type="button" class="btn theme-toggle" id="ll-theme-toggle" aria-label="切换明暗主题">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label">深色</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+<div id="lumbar-load-lab" lang="zh-CN">
+  <header class="ll-header">
+    <p class="ll-eyebrow">L4/L5 · 二维静态力学模拟</p>
+    <h1>成人腰椎受力实验室</h1>
+  </header>
+
+  <div class="ll-picker">
+    <div class="ll-modes ll-segmented" role="group" aria-label="姿势类别">
+      <button class="btn" type="button" data-mode="sit" aria-pressed="true">坐姿</button>
+      <button class="btn" type="button" data-mode="stand" aria-pressed="false">站姿</button>
+      <button class="btn" type="button" data-mode="lie" aria-pressed="false">躺姿</button>
+    </div>
+    <select class="form-select" id="ll-pose" aria-label="具体姿势"></select>
+  </div>
+
+  <div class="ll-workbench">
+    <section class="ll-scene" aria-label="当前姿势与力">
+      <div class="ll-stage">
+        <div class="ll-art">
+          <canvas role="img" aria-label="人体姿势与 L4/L5 受力方向"></canvas>
+          <span class="ll-plane text-small"></span>
+        </div>
+        <div class="ll-legend text-small" aria-label="受力方向图例">
+          <span><i class="ll-focus"></i>L4/L5</span>
+          <span><i class="ll-gravity"></i>重力 <strong class="tabular-nums" data-read="weight"></strong></span>
+          <span><i class="ll-support"></i>接触反力 <strong class="tabular-nums" data-read="contactForce"></strong></span>
+          <span><i class="ll-reaction"></i>截面反力 <strong class="tabular-nums" data-read="reactionForce"></strong></span>
+        </div>
+      </div>
+
+      <div class="viz-grid ll-metrics" aria-live="polite" aria-atomic="true">
+        <div class="card viz-stat ll-stat-axial">
+          <span data-read="axialLabel">腰椎压缩力</span>
+          <div class="viz-stat-value tabular-nums" data-read="compression"></div>
+        </div>
+        <div class="card viz-stat ll-stat-shear">
+          <span>椎间滑动力</span>
+          <div class="viz-stat-value tabular-nums" data-read="shear"></div>
+        </div>
+        <div class="card viz-stat ll-stat-moment">
+          <span>弯转力矩</span>
+          <div class="viz-stat-value tabular-nums" data-read="moment"></div>
+        </div>
+      </div>
+
+      <div class="card ll-tolerance" data-zone="low" aria-live="polite">
+        <div class="ll-tolerance-head">
+          <span class="ll-tolerance-title">抗压强度占比 <span class="text-small text-muted" data-read="strengthRef"></span></span>
+          <span class="ll-tolerance-pct tabular-nums" data-read="tolerancePct"></span>
+        </div>
+        <div class="ll-tolerance-track" aria-hidden="true">
+          <span class="ll-tolerance-fill" data-read="toleranceBar"></span>
+          <i class="ll-tolerance-mark" style="left: 35%"></i>
+          <i class="ll-tolerance-mark" style="left: 60%"></i>
+        </div>
+        <p class="ll-tolerance-note text-small text-muted" data-read="tolerance"></p>
+      </div>
+
+      <p class="ll-note text-small text-muted" data-read="detail"></p>
+    </section>
+
+    <aside class="ll-controls" aria-label="模型输入">
+      <div class="ll-fields">
+        <div class="ll-section-head">
+          <h2>成人体型</h2>
+          <span class="ll-step-tag">01</span>
+        </div>
+        <div class="ll-dimensions">
+          <div class="ll-field-box">
+            <span class="ll-label-row"><span>性别参数组</span></span>
+            <div class="ll-segmented ll-sex-toggle" role="group" aria-label="性别参数组">
+              <button class="btn" type="button" data-sex="female" aria-pressed="false">女性</button>
+              <button class="btn" type="button" data-sex="male" aria-pressed="true">男性</button>
+            </div>
+          </div>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>年龄</span><span class="ll-val tabular-nums" data-value="age"></span></span>
+            <input class="form-range" data-body="age" type="range" min="18" max="85" value="35">
+          </label>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>身高</span><span class="ll-val tabular-nums" data-value="height"></span></span>
+            <input class="form-range" data-body="height" type="range" min="145" max="200" value="175">
+          </label>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>体重</span><span class="ll-val tabular-nums" data-value="mass"></span></span>
+            <input class="form-range" data-body="mass" type="range" min="40" max="135" value="70">
+          </label>
+        </div>
+        <p class="ll-callout text-small text-muted" data-read="profile"></p>
+      </div>
+
+      <div class="ll-fields">
+        <div class="ll-section-head">
+          <h2>姿势与支撑</h2>
+          <span class="ll-step-tag">02</span>
+        </div>
+        <div class="ll-dimensions">
+          <label class="form-label ll-range-field" data-field="tilt">
+            <span class="ll-label-row"><span>躯干倾角</span><span class="ll-val tabular-nums" data-value="tilt"></span></span>
+            <input class="form-range" data-posture="tilt" type="range">
+          </label>
+          <label class="form-label ll-range-field" data-field="support">
+            <span class="ll-label-row"><span data-read="supportLabel"></span><span class="ll-val tabular-nums" data-value="support"></span></span>
+            <input class="form-range" data-posture="support" type="range" min="0" max="100">
+          </label>
+          <label class="form-label ll-range-field" data-field="pillow">
+            <span class="ll-label-row"><span>枕面相对高度</span><span class="ll-val tabular-nums" data-value="pillow"></span></span>
+            <input class="form-range" data-posture="pillow" type="range" min="-5" max="6">
+          </label>
+          <label class="form-label ll-range-field" data-field="load">
+            <span class="ll-label-row"><span>手持质量</span><span class="ll-val tabular-nums" data-value="load"></span></span>
+            <input class="form-range" data-posture="load" type="range" min="0" max="20" step="0.5">
+          </label>
+        </div>
+        <details class="ll-advanced">
+          <summary class="cursor-interaction">高级参数</summary>
+          <div class="ll-dimensions">
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>截面偏角</span><span class="ll-val tabular-nums" data-value="disc"></span></span>
+              <input class="form-range" data-posture="disc" type="range" min="-25" max="25">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>力臂（男基准）</span><span class="ll-val tabular-nums" data-value="arm"></span></span>
+              <input class="form-range" data-body="arm" type="range" min="50" max="75">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>共同收缩</span><span class="ll-val tabular-nums" data-value="preload"></span></span>
+              <input class="form-range" data-body="preload" type="range" min="0" max="200" step="5">
+            </label>
+            <label class="form-label ll-range-field" data-field="bias">
+              <span class="ll-label-row"><span>床面作用点偏移</span><span class="ll-val tabular-nums" data-value="bias"></span></span>
+              <input class="form-range" data-posture="bias" type="range" min="-8" max="8">
+            </label>
+          </div>
+          <p class="text-small text-muted" data-read="sensitivity"></p>
+        </details>
+      </div>
+
+      <div class="ll-fields" data-field="legs">
+        <div class="ll-section-head">
+          <h2>腿姿与骨盆</h2>
+          <span class="ll-step-tag">03</span>
+        </div>
+        <label class="form-label">脚怎么放
+          <select class="form-select" data-leg-choice=""></select>
+        </label>
+        <label class="form-check">
+          <input type="checkbox" class="form-check-input" data-follow-pelvis="">
+          <span class="form-check-label">让上身随骨盆后移</span>
+        </label>
+        <p class="ll-callout text-small text-muted" data-read="legEffect"></p>
+        <details class="ll-advanced">
+          <summary class="cursor-interaction">调整左右腿角度</summary>
+          <div class="ll-dimensions">
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>左大腿抬角</span><span class="ll-val tabular-nums" data-value="leftRise"></span></span>
+              <input class="form-range" data-posture="leftRise" type="range" min="-25" max="63">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>左膝弯曲</span><span class="ll-val tabular-nums" data-value="leftKnee"></span></span>
+              <input class="form-range" data-posture="leftKnee" type="range" min="25" max="149">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>右大腿抬角</span><span class="ll-val tabular-nums" data-value="rightRise"></span></span>
+              <input class="form-range" data-posture="rightRise" type="range" min="-25" max="63">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>右膝弯曲</span><span class="ll-val tabular-nums" data-value="rightKnee"></span></span>
+              <input class="form-range" data-posture="rightKnee" type="range" min="25" max="149">
+            </label>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <section class="ll-compare" aria-label="各姿势受力比较">
+    <div class="ll-compare-top">
+      <div>
+        <h2>同一体型，不同姿势</h2>
+        <p class="text-small text-muted">点击任意一行切换预览</p>
+      </div>
+      <select class="form-select" id="ll-measure" aria-label="比较指标">
+        <option value="compression">腰椎压缩力</option>
+        <option value="shear">椎间滑动力</option>
+        <option value="moment">弯转力矩</option>
+      </select>
+    </div>
+    <div class="ll-bar-list" role="group" aria-label="九种姿势的受力比较"></div>
+    <p class="ll-note text-small text-muted" data-read="chartNote"></p>
+  </section>
+</div>
+    </main>
+    <footer class="site-footer">成人 L4/L5 二维静态教育模型 · <a href="LICENSE">MIT 许可</a></footer>
+  </div>
+<script>
+(() => {
+  const key = 'lumbar-load-lab.theme';
+  const root = document.documentElement;
+  const toggle = document.getElementById('ll-theme-toggle');
+  const label = toggle && toggle.querySelector('.theme-label');
+  const media = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function current() {
+    if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') return root.dataset.theme;
+    return media && media.matches ? 'dark' : 'light';
+  }
+  function apply(theme, save) {
+    root.dataset.theme = theme;
+    if (label) label.textContent = theme === 'dark' ? '浅色' : '深色';
+    if (toggle) toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (save) { try { window.localStorage.setItem(key, theme); } catch {} }
+  }
+  let stored = null;
+  try { stored = window.localStorage.getItem(key); } catch {}
+  apply(stored === 'dark' || stored === 'light' ? stored : current(), false);
+  if (toggle) toggle.addEventListener('click', () => apply(current() === 'dark' ? 'light' : 'dark', true));
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const toRad = degrees => degrees * Math.PI / 180;
+const toDeg = radians => radians * 180 / Math.PI;
+const spatial = (x, y, z) => ({ x, y, z });
+const add = (a, b) => spatial(a.x + b.x, a.y + b.y, a.z + b.z);
+const mult = (v, factor) => spatial(v.x * factor, v.y * factor, v.z * factor);
+const cross = (a, b) => spatial(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+
+const grounded = { rise: -3, knee: 88, yaw: 5, twist: 0 };
+const tucked = { rise: 52, knee: 137, yaw: 4, twist: 0 };
+const folded = { rise: 13, knee: 112, yaw: 58, twist: 68 };
+const pair = (name, leg, contact) => ({ name, left: leg, right: leg, contact });
+
+const legPresets = {
+  feet: pair('双脚落地', grounded, 'floor'),
+  footrest: pair('双脚踩脚踏', { rise: 11, knee: 106, yaw: 7, twist: 0 }, 'step'),
+  extended: pair('双腿前伸', { rise: -15, knee: 49, yaw: 5, twist: 0 }, 'floor'),
+  oneTucked: { name: '单脚踩椅面', left: tucked, right: grounded, contact: 'oneSeat' },
+  twoTucked: pair('双脚踩椅面', tucked, 'seat'),
+  crossLegs: pair('盘腿坐', folded, 'cross')
+};
+
+const legLimits = {
+  leftRise: [-25, 63], rightRise: [-25, 63],
+  leftKnee: [25, 149], rightKnee: [25, 149]
+};
+
+function legAngles(pose, preset, side) {
+  return {
+    ...preset[side],
+    rise: pose[side + 'Rise'] ?? preset[side].rise,
+    knee: pose[side + 'Knee'] ?? preset[side].knee
+  };
+}
+
+function legDirection(angles, side) {
+  const rise = toRad(angles.rise);
+  const yaw = toRad(angles.yaw) * side;
+  const thigh = spatial(Math.cos(rise) * Math.cos(yaw), Math.cos(rise) * Math.sin(yaw), Math.sin(rise));
+  const down = spatial(Math.sin(rise) * Math.cos(yaw), Math.sin(rise) * Math.sin(yaw), -Math.cos(rise));
+  const abduction = toRad(angles.twist) * side;
+  const bend = add(mult(down, Math.cos(abduction)), mult(cross(down, thigh), Math.sin(abduction)));
+  const shin = add(mult(thigh, Math.cos(toRad(angles.knee))), mult(bend, Math.sin(toRad(angles.knee))));
+  return { thigh, shin, hipFlexion: Math.PI / 2 + Math.atan2(thigh.z, thigh.x) };
+}
+
+// Minimize a convex spring energy in posterior rotation p. Spring weights and
+// slack angles are educational scenario settings rather than fitted coefficients.
+function posteriorTilt(left, right) {
+  const hipWeight = 0.48;
+  const hamstringWeight = 0.34;
+  const sideDrive = (leg, p) => {
+    const hip = Math.max(0, leg.hipFlexion - p - toRad(95));
+    const hamstring = Math.max(0, leg.hipFlexion - p - 0.62 * toRad(leg.knee) - toRad(43));
+    return hipWeight * hip + hamstringWeight * hamstring;
+  };
+  const derivative = p => p - sideDrive(left, p) - sideDrive(right, p);
+  if (derivative(0) >= 0) return 0;
+  let lo = 0;
+  let hi = toRad(35);
+  if (derivative(hi) < 0) return toDeg(hi);
+  for (let step = 0; step < 28; step++) {
+    const midpoint = (lo + hi) / 2;
+    if (derivative(midpoint) < 0) lo = midpoint;
+    else hi = midpoint;
+  }
+  return toDeg((lo + hi) / 2);
+}
+
+function seatedLegs(pose) {
+  if (pose.mode !== 'sit') return null;
+  const preset = legPresets[pose.legPreset] ?? legPresets.feet;
+  const leftAngles = legAngles(pose, preset, 'left');
+  const rightAngles = legAngles(pose, preset, 'right');
+  const left = { ...leftAngles, ...legDirection(leftAngles, 1) };
+  const right = { ...rightAngles, ...legDirection(rightAngles, -1) };
+  const pelvis = posteriorTilt(left, right);
+  const torsoShift = pose.followPelvis ? -0.55 * pelvis : 0;
+  const lumbarFlexion = pelvis + torsoShift;
+  const passiveMoment = 0.8 * Math.max(0, lumbarFlexion - 4);
+  return { left, right, pelvis, torsoShift, lumbarFlexion, passiveMoment, contact: preset.contact };
+}
+
+function legEndpoints(leg, hip, height, side, folded) {
+  const start = spatial(hip.x, side * 0.047 * height, hip.z);
+  const knee = add(start, mult(leg.thigh, 0.235 * height));
+  const ankle = add(knee, mult(leg.shin, 0.225 * height));
+  const front = folded ? spatial(0.035, -side * 0.092, -0.013) : spatial(0.100, 0, -0.032);
+  return { hip: start, knee, ankle, toe: add(ankle, mult(front, height)) };
+}
+const gravity = 9.80665;
+const poses = {
+  sitUpright: { name: '直坐办公', mode: 'sit', tilt: 7, range: [0, 22], disc: 8, curve: 0.006, arms: [174, 83], head: 0.25 },
+  sitSlouch: { name: '含胸前坐', mode: 'sit', tilt: 30, range: [14, 50], disc: -8, curve: -0.022, arms: [159, 98], head: 0.62 },
+  sitDesk: { name: '前臂撑桌', mode: 'sit', contact: 'desk', support: 60, tilt: 22, range: [8, 40], disc: 4, curve: -0.007, arms: [155, 81], head: 0.28 },
+  sitBack: { name: '椅背后靠', mode: 'sit', contact: 'back', support: 85, tilt: -23, range: [-36, -15], disc: 20, curve: 0.005, arms: [171, 83], head: 0.23 },
+  standRest: { name: '自然站立', mode: 'stand', tilt: 2, range: [-8, 15], disc: 9, curve: 0.009, arms: [179, 170], head: 0.3 },
+  standLean: { name: '站立前倾', mode: 'stand', tilt: 39, range: [13, 65], disc: 3, curve: -0.006, arms: [170, 158], head: 0.66 },
+  lieUp: { name: '仰卧', mode: 'lie', contact: 'bed', support: 98, tilt: -90, disc: 7, curve: 0.007, arms: [179, 175], head: 1 },
+  lieSide: { name: '侧卧屈膝', mode: 'lie', contact: 'bed', support: 98, tilt: -90, disc: 2, curve: 0.001, arms: [176, 171], head: 1, coronal: true },
+  lieDown: { name: '俯卧', mode: 'lie', contact: 'bed', support: 98, tilt: 90, disc: -8, curve: -0.003, arms: [176, 170], head: 1 }
+};
+
+// de Leva whole trunk, head, one upper arm, one forearm, one hand.
+const adults = {
+  female: [0.4257, 0.0668, 0.0255, 0.0138, 0.0056],
+  male: [0.4346, 0.0694, 0.0271, 0.0162, 0.0061]
+};
+// Chambers 2010 Table 3 (% mass). Columns: trunk, head, neck, upper arm, forearm.
+// Rows per sex: age 65–75 BMI ≤30 / >30, age >75 BMI ≤30 / >30.
+const older = {
+  female: [[45.11, 6.89, 1.40, 2.32, 1.46], [46.56, 5.30, 1.43, 2.48, 1.28],
+           [44.33, 6.67, 1.12, 2.41, 1.47], [49.58, 5.27, 1.27, 2.50, 1.26]],
+  male: [[47.34, 6.39, 1.58, 2.57, 1.70], [48.15, 5.23, 1.66, 2.56, 1.56],
+         [46.47, 6.25, 1.55, 2.52, 1.60], [50.65, 5.19, 1.56, 2.59, 1.47]]
+};
+// de Leva trunk subsegments (% body mass): upper, middle and lower trunk. L4/L5 is taken
+// one quarter of the way down the lower trunk (omphalion to hip joint centres).
+const trunkSubsegments = { female: [15.45, 14.65, 12.47], male: [15.96, 16.33, 11.17] };
+const trunkAbove = Object.fromEntries(Object.entries(trunkSubsegments)
+  .map(([sex, [upper, middle, lower]]) => [sex, (upper + middle + 0.25 * lower) / (upper + middle + lower)]));
+// de Leva relative centres of mass. The hand value is measured from the wrist joint
+// centre to the third metacarpal head, about 0.047 of stature, not to the fingertip.
+const armCenters = { female: [0.5754, 0.4559, 0.7474], male: [0.5772, 0.4574, 0.7900] };
+const palmLength = 0.047;
+// Jorgensen et al. (2001): female lumbar muscle moment arms are smaller in absolute terms.
+// The slider gives the male reference arm; 0.90 is a model approximation of the ratio.
+const armScale = { female: 0.90, male: 1 };
+// Adams, Hutton & Stott (1980): near full flexion the disc supplies about 29% of the passive
+// resistance as an internal bending moment. Posterior ligaments carry the rest in tension
+// about a weighted lever arm, and that tension is balanced by disc compression.
+const discPassiveShare = 0.29;
+const ligamentArm = 0.045;
+const defaults = { sex: 'male', age: 35, height: 175, mass: 70, arm: 50, preload: 40 };
+const sexDefaults = { female: { height: 162, mass: 57 }, male: { height: 175, mass: 70 } };
+// Jäger (2018) autopsy regressions for lumbar ultimate compressive strength, donors ≥ 20 years.
+function compressiveStrength(sex, age) {
+  const decades = Math.max(age, 20) / 10;
+  return 1000 * (sex === 'female' ? 7.65 - 0.685 * decades : 10.43 - 0.923 * decades);
+}
+const deg = angle => angle * Math.PI / 180;
+const axis = angle => ({ x: Math.sin(deg(angle)), z: Math.cos(deg(angle)) });
+const transverse = angle => ({ x: Math.cos(deg(angle)), z: -Math.sin(deg(angle)) });
+const point = (x, z) => ({ x, z });
+const plus = (a, b) => point(a.x + b.x, a.z + b.z);
+const times = (a, k) => point(a.x * k, a.z * k);
+const delta = (a, b) => point(a.x - b.x, a.z - b.z);
+const between = (a, b, fraction) => plus(a, times(delta(b, a), fraction));
+const dot = (a, b) => a.x * b.x + a.z * b.z;
+const momentOf = (at, force) => at.z * force.x - at.x * force.z;
+const magnitude = vector => Math.hypot(vector.x, vector.z);
+const mattressLevel = pose => pose.tilt > 0 ? -0.085 : -0.064;
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+const mix = (a, b, weight) => a.map((value, index) => value + (b[index] - value) * weight);
+const ramp = (value, low, high) => clamp((value - low) / (high - low), 0, 1);
+
+// Group means are anchored at the group centres and blended linearly, so sliding age or
+// mass does not produce steps: de Leva up to 60, the 65–75 DXA group at 70, the 76–85
+// group from 80, and the BMI ≤30 / >30 groups across BMI 27.5–32.5.
+function population(body, height) {
+  const young = adults[body.sex];
+  const bmi = body.mass / (height * height);
+  const obese = ramp(bmi, 27.5, 32.5);
+  const dxa = (lean, heavy) => {
+    const [trunk, head, neck, upper, fore] = mix(lean, heavy, obese);
+    return [trunk / 100, (head + neck) / 100, upper / 100, fore / 100, young[4]];
+  };
+  const [early, earlyHeavy, late, lateHeavy] = older[body.sex];
+  const aged = mix(dxa(early, earlyHeavy), dxa(late, lateHeavy), ramp(body.age, 70, 80));
+  const toAged = ramp(body.age, 60, 70);
+  if (toAged === 0) return { fractions: young, label: '18–59 岁 · de Leva 成人参数' };
+  const span = body.age < 70 ? '60–69 岁 · de Leva 与 65–75 岁 DXA 线性过渡'
+    : body.age < 80 ? '70–79 岁 · 65–75 与 76–85 岁 DXA 线性过渡' : '80–85 岁 · 76–85 岁 DXA 分组';
+  const group = obese === 0 ? 'BMI ≤30 组' : obese === 1 ? 'BMI ＞30 组' : 'BMI 30 附近过渡';
+  return { fractions: mix(young, aged, toAged),
+           label: span + ' · ' + group + (bmi < 19.75 || bmi > 47.03 ? '（BMI 超出总体样本范围）' : '') };
+}
+
+function solve(body, pose) {
+  const height = body.height / 100;
+  const legs = seatedLegs(pose);
+  const torsoTilt = pose.tilt + (legs?.torsoShift ?? 0);
+  const orientation = axis(torsoTilt);
+  const normal = transverse(torsoTilt);
+  const sample = population(body, height);
+  const [trunkMass, headMass, upperMass, foreMass, handMass] = sample.fractions;
+  const [upperCM, foreCM, handCM] = armCenters[body.sex];
+  const flat = pose.mode === 'lie';
+  const segmentPoint = (along, front) => plus(times(orientation, along * height),
+    times(normal, (front + pose.curve * Math.sin(Math.PI * along / 0.275)) * height));
+  const spine = along => segmentPoint(along, 0);
+  const joint = point(0, 0);
+  const neck = segmentPoint(0.274, 0.011);
+  const pillowShift = flat ? (pose.pillow ?? 0) / 100 : 0;
+  const headReach = 0.061 * height;
+  const headLevel = flat ? Math.asin(clamp(pillowShift / headReach, -0.65, 0.65)) * 180 / Math.PI : 0;
+  const headAngle = flat ? torsoTilt - Math.sign(torsoTilt) * headLevel : pose.head * torsoTilt;
+  const head = plus(neck, times(axis(headAngle), headReach));
+  const neutralHead = plus(neck, times(orientation, headReach));
+  const shoulder = segmentPoint(0.231, 0.023);
+  const upperAngle = pose.arms[0] + (flat ? pose.tilt : 0);
+  const foreAngle = pose.arms[1] + (flat ? pose.tilt : 0);
+  const elbow = plus(shoulder, times(axis(upperAngle), 0.171 * height));
+  const wrist = plus(elbow, times(axis(foreAngle), 0.146 * height));
+  const fingers = plus(wrist, times(axis(foreAngle), 0.106 * height));
+  const hand = plus(wrist, times(axis(foreAngle), handCM * palmLength * height));
+  const neutralHip = segmentPoint(-0.079, 0.017);
+  const pelvisRotation = deg(-(legs?.pelvis ?? 0));
+  const hip = point(neutralHip.x * Math.cos(pelvisRotation) + neutralHip.z * Math.sin(pelvisRotation),
+                    neutralHip.z * Math.cos(pelvisRotation) - neutralHip.x * Math.sin(pelvisRotation));
+
+  const loads = [
+    [segmentPoint(0.121, 0.028), trunkAbove[body.sex] * trunkMass * body.mass],
+    [head, headMass * body.mass],
+    [between(shoulder, elbow, upperCM), 2 * upperMass * body.mass],
+    [between(elbow, wrist, foreCM), 2 * foreMass * body.mass],
+    [hand, 2 * handMass * body.mass],
+    [hand, flat ? 0 : (pose.load ?? 0)]
+  ];
+  const totalMass = loads.reduce((sum, [, mass]) => sum + mass, 0);
+  const center = times(loads.reduce((sum, [at, mass]) => plus(sum, times(at, mass)), joint), 1 / totalMass);
+  const weight = totalMass * gravity;
+  const weightForce = point(0, -weight);
+  const gravityMoment = momentOf(center, weightForce);
+
+  let supportPoint = joint;
+  let supportForce = joint;
+  let contacts = [];
+  const fraction = (pose.support ?? 0) / 100;
+  if (pose.contact === 'desk') {
+    supportPoint = between(elbow, wrist, 0.70);
+    const force = supportPoint.x > 1e-6 ? fraction * Math.max(gravityMoment, 0) / supportPoint.x : 0;
+    supportForce = point(0, Math.min(force, weight));
+  } else if (pose.contact === 'back') {
+    const lever = 0.178 * height;
+    supportPoint = plus(times(orientation, lever), times(normal, -0.059 * height));
+    supportForce = times(normal, fraction * Math.max(-gravityMoment, 0) / lever);
+  } else if (pose.contact === 'bed') {
+    const headWeight = headMass * body.mass * gravity;
+    const bodyWeight = weight - headWeight;
+    const bedCenterX = (gravityMoment - head.x * headWeight) / bodyWeight;
+    const bedSurface = mattressLevel(pose) * height;
+    const mattress = { at: point(bedCenterX + (pose.bias ?? 0) / 100, bedSurface),
+                       force: point(0, bodyWeight * fraction) };
+    const pillow = { at: point(neutralHead.x, bedSurface + Math.max(0.006, 0.038 + pillowShift * 0.55)),
+                     force: point(0, headWeight * fraction) };
+    contacts = [mattress, pillow];
+    supportForce = plus(mattress.force, pillow.force);
+    supportPoint = point((mattress.at.x * bodyWeight + pillow.at.x * headWeight) / weight, bedSurface);
+  }
+  if (!contacts.length && magnitude(supportForce) > 0) contacts = [{ at: supportPoint, force: supportForce }];
+
+  const netMoment = gravityMoment + contacts.reduce((sum, contact) => sum + momentOf(contact.at, contact.force), 0);
+  // Passive tissues resist flexion only, and at most carry the whole flexion moment. Beyond
+  // that the lumbar spine would extend rather than recruit abdominal muscles against them.
+  const passiveMoment = clamp(legs?.passiveMoment ?? 0, 0, Math.max(netMoment, 0));
+  const activeMoment = netMoment - passiveMoment;
+  const scale = armScale[body.sex];
+  const muscleArm = body.arm / 1000 * scale;
+  const ligamentForce = (1 - discPassiveShare) * passiveMoment / (ligamentArm * scale);
+  const discAngle = torsoTilt + pose.disc - 0.65 * (legs?.pelvis ?? 0);
+  const axial = axis(discAngle);
+  const shearAxis = transverse(discAngle);
+  const external = plus(weightForce, supportForce);
+  const axialBaseline = -dot(external, axial) + body.preload + ligamentForce;
+  const muscleForce = Math.abs(activeMoment) / muscleArm + body.preload;
+  const reaction = delta(times(axial, muscleForce + ligamentForce), external);
+  const compression = dot(reaction, axial);
+  const strength = compressiveStrength(body.sex, body.age);
+  return {
+    height, sample, center, weightForce, gravityMoment, supportPoint, supportForce, reaction, axial, shearAxis,
+    legs, torsoTilt, discAngle, activeMoment, passiveMoment, contacts, pillowShift,
+    compression, shear: -dot(reaction, shearAxis), moment: netMoment, muscleForce, muscleArm, ligamentForce,
+    strength, strengthRatio: compression / strength,
+    sensitivity: [axialBaseline + Math.abs(activeMoment) / (0.075 * scale),
+                  axialBaseline + Math.abs(activeMoment) / (0.050 * scale)],
+    geometry: { spine, segmentPoint, neck, head, headAngle, shoulder, elbow, wrist, fingers, hand, hip }
+  };
+}
+
+const makePose = key => ({ ...poses[key], load: 0, bias: 0 });
+function drawScene(ctx, { width, height, palette, pose, result: current, sex }) {
+  const { neutral: ink, muted, bg, teal, gold: warm, bone: blue, violet: purple } = palette;
+  const mix = (a, pa, b = bg) => 'color-mix(in srgb, ' + a + ' ' + pa + '%, ' + b + ')';
+  ctx.clearRect(0, 0, width, height);
+  const h = current.height;
+  const p = current.geometry;
+  const flat = pose.mode === 'lie';
+  const seated = pose.mode === 'sit';
+  const female = sex === 'female';
+  const t = axis(current.torsoTilt);
+  const q = transverse(current.torsoTilt);
+  const headAxis = axis(p.headAngle);
+  const headFront = transverse(p.headAngle);
+  const hip = p.hip;
+  const dir = Math.sign(pose.tilt) || 1;
+  const footShift = clamp(current.center.x - 0.008 * h, -0.025 * h, 0.132 * h);
+  const baseKnee = flat ? plus(hip, point(-dir * 0.226 * h, pose.coronal ? 0.055 * h : 0.01 * h))
+    : plus(hip, point(footShift * 0.47, -0.229 * h));
+  const baseAnkle = flat ? plus(baseKnee, point(-dir * (pose.coronal ? 0.188 : 0.210) * h, pose.coronal ? -0.062 * h : 0.003 * h))
+    : plus(baseKnee, point(footShift * 0.53, -0.225 * h));
+  const baseToe = flat ? plus(baseAnkle, point(-dir * 0.069 * h, (pose.tilt < 0 ? 0.034 : -0.022) * h))
+    : plus(baseAnkle, point(0.101 * h, -0.032 * h));
+  const project = ({ x, y, z }) => point(x + 0.22 * y, z + 0.09 * y);
+  const projectLeg = (side, index) => Object.fromEntries(Object.entries(
+    legEndpoints(current.legs[side], hip, h, index, current.legs.contact === 'cross')
+  ).map(([joint, xyz]) => [joint, project(xyz)]));
+  const rearLeg = current.legs ? projectLeg('right', -1) : null;
+  const nearLeg = current.legs ? projectLeg('left', 1) : { hip, knee: baseKnee, ankle: baseAnkle, toe: baseToe };
+  const { knee, ankle, toe } = nearLeg;
+  const legContact = current.legs?.contact;
+  const onChair = ['seat', 'oneSeat', 'cross'].includes(legContact);
+  const seat = onChair ? (legContact === 'seat' || legContact === 'cross'
+    ? Math.min(nearLeg.toe.z, rearLeg.toe.z) - 0.006 * h : nearLeg.toe.z - 0.006 * h) : hip.z - 0.054 * h;
+  const footLevel = Math.min(toe.z, rearLeg?.toe.z ?? toe.z) - 0.008 * h;
+  const floorZ = flat ? mattressLevel(pose) * h : seated
+    ? (legContact === 'floor' || legContact === 'oneSeat' ? footLevel : Math.min(footLevel, hip.z - 0.285 * h))
+    : baseAnkle.z - 0.048 * h;
+  const deskX = current.supportPoint.x - 0.058 * h;
+  const right = Math.max(p.fingers.x + (pose.contact === 'desk' ? 0.14 : 0.07) * h,
+                         p.head.x + 0.09 * h, toe.x + 0.08 * h, (rearLeg?.toe.x ?? toe.x) + 0.08 * h, 0.19 * h);
+  const left = Math.min(p.head.x - (female ? 0.121 : 0.10) * h, p.hip.x - 0.14 * h, toe.x - 0.08 * h, -0.165 * h);
+  const top = flat ? 0.275 * h : Math.max(p.head.z + (female ? 0.13 : 0.115) * h, p.fingers.z + 0.06 * h);
+  const bottom = floorZ - (flat ? 0.06 : 0.035) * h;
+  const wide = width >= 415;
+  const spaceForDetail = wide && !flat ? Math.min(145, width * 0.19) : 25;
+  const scale = Math.min((width - spaceForDetail - 28) / (right - left),
+                         (height - 36) / (top - bottom), flat ? 410 : 475);
+  const ox = (width - spaceForDetail) / 2 - (left + right) / 2 * scale + 7;
+  const oy = height / 2 + (top + bottom) / 2 * scale + (flat ? 19 : 6);
+  const X = v => ox + v.x * scale;
+  const Y = v => oy - v.z * scale;
+  const use = (a, x, z, direction = q, long = t) => plus(a, plus(times(direction, x * h), times(long, z * h)));
+
+  function line(a, b, shade, weight = 1, dash = []) {
+    ctx.beginPath();
+    ctx.moveTo(X(a), Y(a));
+    ctx.lineTo(X(b), Y(b));
+    ctx.setLineDash(dash);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = shade;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function path(segments, fill, stroke, weight = 1) {
+    ctx.beginPath();
+    ctx.moveTo(X(segments[0]), Y(segments[0]));
+    for (const item of segments.slice(1)) {
+      if (Array.isArray(item)) {
+        const [a, b, c] = item;
+        ctx.bezierCurveTo(X(a), Y(a), X(b), Y(b), X(c), Y(c));
+      } else {
+        ctx.lineTo(X(item), Y(item));
+      }
+    }
+    if (fill) {
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = weight;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  }
+  function ellipse(center, wide, high, angle, fill, stroke, weight = 1) {
+    ctx.beginPath();
+    ctx.ellipse(X(center), Y(center), wide * h * scale, high * h * scale, deg(angle), 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = weight; ctx.stroke(); }
+  }
+  function gradient(from, to, stops) {
+    const paint = ctx.createLinearGradient(X(from), Y(from), X(to), Y(to));
+    stops.forEach(([position, shade]) => paint.addColorStop(position, shade));
+    return paint;
+  }
+
+  // The dot field and soft ground shadow follow the world coordinate view.
+  const atmosphere = ctx.createRadialGradient(ox, oy, 15, ox, oy, Math.max(width, height) * 0.70);
+  atmosphere.addColorStop(0, mix(blue, 17));
+  atmosphere.addColorStop(0.54, mix(blue, 7));
+  atmosphere.addColorStop(1, bg);
+  ctx.fillStyle = atmosphere;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = mix(muted, 13);
+  for (let y = 18; y < height - 10; y += 22) {
+    for (let x = 14; x < width - 9; x += 22) {
+      ctx.beginPath();
+      ctx.arc(x, y, 0.56, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const floorLeft = point(left, floorZ), floorRight = point(right, floorZ);
+  const floorMid = (left + right) / 2;
+  const shadowWidth = (right - left) / (2.1 * h);
+  for (const [size, strength] of [[1, 4], [0.84, 5], [0.64, 7]]) {
+    ellipse(point(floorMid, floorZ - 0.004 * h), shadowWidth * size, 0.021 * size, 0, mix(ink, strength));
+  }
+  line(floorLeft, floorRight, mix(muted, 39), 1);
+  if (!flat) {
+    for (const fraction of [0.12, 0.36, 0.64, 0.88]) {
+      const tick = between(floorLeft, floorRight, fraction);
+      line(tick, plus(tick, point(0, -0.009 * h)), mix(muted, 45), 1);
+    }
+  }
+
+  if (flat) {
+    const corners = [point(left, floorZ), point(right, floorZ),
+                     point(right, floorZ - 0.042 * h), point(left, floorZ - 0.042 * h)];
+    const mattress = gradient(corners[0], corners[3], [[0, mix(teal, 18)], [1, mix(teal, 5)]]);
+    path(corners, mattress, mix(teal, 43));
+    const pillowTop = current.contacts[1].at;
+    const pillowDepth = Math.max(0.006, pillowTop.z - floorZ);
+    const pillow = point(pillowTop.x, floorZ + pillowDepth / 2);
+    ellipse(pillow, 0.080, pillowDepth / (2 * h), 0, mix(teal, 19), mix(teal, 53));
+    line(point(left, floorZ - 0.028 * h), point(right, floorZ - 0.028 * h), mix(teal, 35), 1);
+  } else if (seated) {
+    const seatEdge = onChair ? Math.max(hip.x + 0.17 * h, toe.x + 0.021 * h) : hip.x + 0.17 * h;
+    const a = point(hip.x - 0.091 * h, seat), b = point(seatEdge, seat);
+    line(a, b, mix(muted, 60), Math.max(4, 0.018 * h * scale));
+    line(point(hip.x + 0.036 * h, seat), point(hip.x + 0.036 * h, floorZ), mix(muted, 48), 2);
+    line(point(hip.x - 0.055 * h, floorZ), point(hip.x + 0.13 * h, floorZ), mix(muted, 48), 2);
+    if (legContact === 'step') {
+      const start = Math.min(nearLeg.ankle.x, rearLeg.ankle.x) - 0.045 * h;
+      const end = Math.max(nearLeg.toe.x, rearLeg.toe.x) + 0.015 * h;
+      path([point(start, floorZ), point(start, footLevel), point(end, footLevel), point(end, floorZ)],
+        mix(teal, 16), mix(teal, 51));
+    }
+    if (pose.contact === 'back') {
+      line(use(p.hip, -0.061, -0.012), use(p.shoulder, -0.093, 0.025), mix(teal, 53), 6);
+    }
+    if (pose.contact === 'desk') {
+      const deskZ = current.supportPoint.z - 0.017 * h;
+      line(point(deskX, deskZ), point(right, deskZ), mix(teal, 60), 5);
+      line(point(right - 0.022 * h, deskZ), point(right - 0.022 * h, floorZ), mix(teal, 40), 2);
+    }
+  }
+
+  function limb(a, b, r1, r2, opacity) {
+    const v = delta(b, a);
+    const length = Math.hypot(v.x, v.z);
+    const cross = point(-v.z / length * h, v.x / length * h);
+    const x1 = plus(a, times(cross, r1)), x2 = plus(b, times(cross, r2));
+    const x3 = plus(b, times(cross, -r2)), x4 = plus(a, times(cross, -r1));
+    const end = plus(b, times(v, 0.055)), start = plus(a, times(v, -0.055));
+    const fill = gradient(x1, x4, [[0, mix(blue, opacity * 0.64)], [0.53, mix(blue, opacity * 0.24)], [1, mix(blue, opacity)]]);
+    path([x1, x2, [plus(end, times(cross, r2)), plus(end, times(cross, -r2)), x3], x4,
+      [plus(start, times(cross, -r1)), plus(start, times(cross, r1)), x1]], fill, mix(blue, opacity + 9), 0.9);
+    const shaftStart = between(a, b, 0.14);
+    const shaftEnd = between(a, b, 0.85);
+    line(shaftStart, shaftEnd, mix(blue, opacity * 0.94), Math.max(1.5, r2 * h * scale * 0.64));
+    line(plus(shaftStart, times(cross, r2 * 0.20)), plus(shaftEnd, times(cross, r2 * 0.20)),
+      mix(ink, opacity * 0.36), 0.75);
+  }
+
+  const far = point(-0.022 * h, flat ? 0.024 * h : 0.004 * h);
+  const behind = rearLeg ?? { hip: plus(hip, far), knee: plus(knee, far), ankle: plus(ankle, far), toe: plus(toe, far) };
+  limb(behind.hip, behind.knee, 0.045, 0.025, 25);
+  limb(behind.knee, behind.ankle, 0.025, 0.017, 25);
+  limb(behind.ankle, behind.toe, 0.016, 0.012, 25);
+  limb(plus(p.shoulder, far), plus(p.elbow, far), 0.031, 0.018, 20);
+  limb(plus(p.elbow, far), plus(p.wrist, far), 0.020, 0.012, 20);
+  limb(nearLeg.hip, knee, 0.050, 0.027, 42);
+  limb(knee, ankle, 0.027, 0.017, 36);
+  limb(ankle, toe, 0.019, 0.012, 36);
+  ellipse(knee, 0.018, 0.022, 0, mix(blue, 17), mix(blue, 51), 0.8);
+
+  const torsoFill = gradient(p.segmentPoint(0.10, -0.064), p.segmentPoint(0.10, 0.087),
+    [[0, mix(blue, 35)], [0.46, mix(blue, 12)], [0.73, mix(blue, 16)], [1, mix(blue, 31)]]);
+  const f = p.segmentPoint;
+  // Silhouette offsets change the illustration only. Joint locations are supplied by the solver.
+  const shell = female
+    ? [f(-0.102, -0.046), [f(-0.036, -0.082), f(0.037, -0.044), f(0.092, -0.049)],
+       [f(0.154, -0.064), f(0.213, -0.055), f(0.254, -0.023)],
+       [f(0.277, -0.013), f(0.286, 0.005), f(0.290, 0.024)],
+       [f(0.259, 0.031), f(0.246, 0.070), f(0.203, 0.080)],
+       [f(0.165, 0.088), f(0.125, 0.051), f(0.086, 0.052)],
+       [f(0.028, 0.063), f(-0.018, 0.081), f(-0.078, 0.073)],
+       [f(-0.108, 0.049), f(-0.118, -0.016), f(-0.102, -0.046)]]
+    : [f(-0.100, -0.041), [f(-0.032, -0.075), f(0.036, -0.053), f(0.091, -0.055)],
+       [f(0.153, -0.069), f(0.217, -0.060), f(0.256, -0.029)],
+       [f(0.277, -0.015), f(0.288, 0.003), f(0.291, 0.029)],
+       [f(0.262, 0.035), f(0.246, 0.073), f(0.200, 0.082)],
+       [f(0.153, 0.083), f(0.114, 0.057), f(0.082, 0.060)],
+       [f(0.023, 0.082), f(-0.027, 0.065), f(-0.077, 0.065)],
+       [f(-0.105, 0.045), f(-0.115, -0.012), f(-0.100, -0.041)]];
+  path(shell, torsoFill, mix(blue, 62), 1.2);
+
+  const iliac = gradient(f(-0.02, -0.048), f(-0.095, 0.052),
+    [[0, mix(blue, 54)], [0.56, mix(blue, 19)], [1, mix(blue, 38)]]);
+  path([f(-0.023, -0.041), [f(-0.009, -0.027), f(-0.008, 0.030), f(-0.024, 0.048)],
+    [f(-0.044, 0.066), f(-0.065, 0.043), f(-0.082, 0.034)],
+    [f(-0.104, 0.015), f(-0.082, -0.027), f(-0.065, -0.032)],
+    [f(-0.049, -0.047), f(-0.032, -0.048), f(-0.023, -0.041)]], iliac, mix(blue, 66), 0.95);
+  ellipse(hip, 0.025, 0.020, pose.tilt, mix(blue, 23), mix(blue, 64), 0.85);
+  path([f(0.220, -0.029), [f(0.239, -0.005), f(0.239, 0.022), f(0.230, 0.049)]],
+    null, mix(ink, 37), 1.3);
+  for (let rib = 0; rib < 8; rib++) {
+    const s = 0.138 + rib * 0.014;
+    const widthRatio = 0.057 - 0.0022 * Math.abs(rib - 4);
+    const ribPath = [f(s, -0.018), [f(s - 0.012, 0.008), f(s - 0.025, widthRatio), f(s - 0.008, widthRatio + 0.008)]];
+    path(ribPath, null, mix(blue, 45), Math.max(1.2, h * scale * 0.004));
+    path(ribPath, null, mix(ink, 28), 0.68);
+  }
+
+  const headContour = (x, z) => use(p.head, x * (female ? 0.94 : 1), z, headFront, headAxis);
+  const skullFill = gradient(headContour(-0.052, 0), headContour(0.056, 0),
+    [[0, mix(blue, 42)], [0.58, mix(blue, 12)], [1, mix(blue, 29)]]);
+  const hairEdge = mix(blue, 58, ink);
+  const hairFill = gradient(headContour(-0.082, -0.043), headContour(0.019, 0.076),
+    [[0, hairEdge], [0.67, mix(blue, 84)], [1, mix(blue, 52)]]);
+  if (female && pose.mode === 'stand') {
+    const tie = headContour(-0.049, 0.034);
+    const tail = (x, z) => use(tie, x, z, headFront, point(0, 1));
+    path([tie, [tail(-0.047, 0.006), tail(-0.055, -0.056), tail(-0.032, -0.096)],
+      [tail(-0.022, -0.120), tail(-0.032, -0.133), tail(-0.043, -0.141)],
+      [tail(-0.003, -0.137), tail(0.002, -0.098), tail(-0.011, -0.064)],
+      [tail(-0.019, -0.035), tail(-0.014, -0.007), tie]],
+      hairFill, hairEdge, 1);
+    line(tail(-0.012, -0.005), tail(-0.005, -0.013), warm, 1.5);
+  } else if (female) {
+    const bun = pose.coronal ? headContour(-0.002, 0.074) : headContour(-0.047, 0.057);
+    ellipse(bun, 0.022, 0.022, p.headAngle, hairFill, hairEdge, 1);
+    ellipse(bun, 0.013, 0.015, p.headAngle, null, mix(blue, 53), 0.7);
+  }
+  if (pose.coronal) {
+    ellipse(p.head, female ? 0.052 : 0.057, 0.060, p.headAngle, skullFill, mix(blue, 63));
+    path([headContour(-0.050, 0.023), [headContour(-0.046, 0.071), headContour(0.041, 0.079), headContour(0.052, 0.022)],
+      [headContour(0.018, 0.032), headContour(0.005, 0.047), headContour(-0.003, 0.042)],
+      [headContour(-0.013, 0.029), headContour(-0.036, 0.032), headContour(-0.050, 0.023)]],
+      hairFill, hairEdge, 0.9);
+    line(headContour(-0.030, 0.016), headContour(-0.013, 0.018), mix(ink, 54));
+    line(headContour(0.013, 0.018), headContour(0.030, 0.016), mix(ink, 54));
+  } else {
+    const jaw = headContour(0.035, female ? -0.042 : -0.045);
+    path([headContour(-0.030, -0.053), [headContour(-0.062, -0.036), headContour(-0.069, 0.021), headContour(-0.039, 0.049)],
+      [headContour(-0.010, 0.073), headContour(0.042, 0.063), headContour(0.050, 0.031)],
+      headContour(0.052, 0.017), headContour(0.062, 0.002), headContour(0.054, -0.004),
+      [headContour(0.048, -0.015), headContour(0.056, -0.037), jaw],
+      headContour(0.016, -0.048), headContour(0.006, -0.060), headContour(-0.030, -0.053)], skullFill, mix(blue, 68), 1.1);
+    path([headContour(0.047, 0.035), [headContour(0.035, 0.071), headContour(-0.020, 0.073), headContour(-0.048, 0.047)],
+      [headContour(-0.066, 0.031), headContour(-0.068, -0.006), headContour(-0.051, -0.023)],
+      [headContour(-0.041, -0.017), headContour(-0.024, 0.011), headContour(-0.018, 0.023)],
+      [headContour(0.006, 0.020), headContour(0.032, 0.037), headContour(0.047, 0.035)]], hairFill, hairEdge, 0.9);
+    ellipse(headContour(-0.011, -0.004), 0.010, 0.013, p.headAngle, mix(blue, 14), mix(blue, 57), 0.9);
+    line(headContour(0.029, 0.019), headContour(0.043, 0.021), mix(ink, 58), 0.9);
+  }
+
+  limb(p.shoulder, p.elbow, 0.033, 0.021, 42);
+  limb(p.elbow, p.wrist, 0.022, 0.012, 38);
+  ellipse(p.shoulder, 0.018, 0.016, pose.tilt, mix(blue, 32), mix(blue, 63), 0.85);
+  ellipse(p.elbow, 0.009, 0.010, pose.tilt, mix(blue, 25), mix(blue, 65), 0.76);
+  const handTip = between(p.wrist, p.fingers, 0.86);
+  limb(p.wrist, handTip, 0.014, 0.009, 32);
+  if (pose.load > 0 && !flat) {
+    const loadCorner = (x, z) => plus(p.hand, point(x * h, z * h));
+    path([loadCorner(-0.032, -0.014), loadCorner(0.032, -0.014), loadCorner(0.032, -0.058), loadCorner(-0.032, -0.058)],
+      mix(muted, 28), mix(muted, 65));
+    path([loadCorner(-0.015, -0.014), loadCorner(-0.015, 0.003), loadCorner(0.015, 0.003), loadCorner(0.015, -0.014)],
+      null, mix(ink, 60), 1.2);
+  }
+
+  path([p.spine(-0.073), [p.spine(0.032), p.spine(0.156), p.spine(0.262)]],
+    null, mix(blue, 48), Math.max(2, 0.008 * h * scale));
+  for (let index = 0; index < 19; index++) {
+    const along = -0.061 + index * 0.0174;
+    const center = p.spine(along);
+    const size = along < 0.089 ? 0.021 : 0.016 - Math.max(0, (along - 0.18) * 0.07);
+    const localVector = delta(p.spine(along + 0.004), p.spine(along - 0.004));
+    const angle = Math.atan2(localVector.x, localVector.z) * 180 / Math.PI;
+    const vertebraQ = transverse(angle);
+    const vertebraT = axis(angle);
+    const v = (x, z) => use(center, x * size, z * size, vertebraQ, vertebraT);
+    const highlighted = index === 3 || index === 4;
+    path([v(-0.98, 0.03), v(-0.51, 0.37), v(-0.26, 0.36), v(0.50, 0.41),
+      [v(0.85, 0.40), v(0.95, 0.28), v(0.89, 0.03)], [v(0.94, -0.29), v(0.66, -0.37), v(0.29, -0.34)],
+      v(-0.47, -0.27), v(-0.78, -0.13)],
+      highlighted ? mix(warm, 65) : mix(blue, 11), highlighted ? warm : mix(blue, 80), highlighted ? 1.13 : 0.85);
+  }
+
+  const zero = point(0, 0);
+  const discHalf = 0.029 * h;
+  line(times(current.shearAxis, -discHalf), times(current.shearAxis, discHalf), warm, 2);
+  ellipse(zero, 0.046, 0.046, 0, mix(warm, 10, 'transparent'), mix(warm, 26), 0.8);
+  ellipse(zero, 0.034, 0.034, 0, mix(warm, 16, 'transparent'), mix(warm, 76), 0.9);
+
+  function arrow(origin, force, shade, minPixels) {
+    const size = magnitude(force);
+    if (size < 0.5) return;
+    const pixels = Math.min(72, minPixels + 25 * Math.log10(1 + size / 75));
+    const direction = times(force, 1 / size);
+    const tip = plus(origin, times(direction, pixels / scale));
+    const barb = times(point(-direction.z, direction.x), 4.2 / scale);
+    const stub = delta(tip, times(direction, 8 / scale));
+    line(origin, tip, shade, 1.8);
+    path([tip, plus(stub, barb), delta(stub, barb)], shade, null);
+  }
+  function disk(at, radius, fill, stroke) {
+    ctx.beginPath();
+    ctx.arc(X(at), Y(at), radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  line(point(current.center.x, current.center.z + 0.043 * h), point(current.center.x, floorZ),
+    mix(muted, 48), 1, [3, 5]);
+  disk(current.center, 3.6, bg, muted);
+  arrow(current.center, current.weightForce, muted, 14);
+  for (const contact of current.contacts) {
+    if (magnitude(contact.force) < 0.5) continue;
+    disk(contact.at, 3, bg, teal);
+    arrow(contact.at, contact.force, teal, 14);
+  }
+  arrow(zero, current.reaction, purple, 12);
+  disk(zero, 3.2, mix(warm, 55), warm);
+
+  const detailY = flat ? 70 : 75;
+  const radius = wide ? Math.min(44, width * 0.073) : 25;
+  const detailX = width - (wide ? Math.max(18 + spaceForDetail / 2, radius + 12) : 43);
+  if (width >= 470 && (legContact === 'cross' || legContact === 'oneSeat')) {
+    const insetX = width - 68;
+    const insetY = height - 79;
+    const insetScale = 120 / h;
+    for (const [side, sign] of [['right', -1], ['left', 1]]) {
+      const leg = legEndpoints(current.legs[side], hip, h, sign, legContact === 'cross');
+      const x = joint => insetX + joint.y * insetScale;
+      const y = joint => insetY + (joint.x - hip.x) * insetScale;
+      ctx.beginPath();
+      ctx.moveTo(x(leg.hip), y(leg.hip));
+      ctx.lineTo(x(leg.knee), y(leg.knee));
+      ctx.lineTo(x(leg.ankle), y(leg.ankle));
+      ctx.lineTo(x(leg.toe), y(leg.toe));
+      ctx.strokeStyle = sign > 0 ? mix(blue, 91) : mix(blue, 47);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      for (const joint of [leg.hip, leg.knee]) {
+        ctx.beginPath();
+        ctx.arc(x(joint), y(joint), 3, 0, 2 * Math.PI);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.font = '400 12px system-ui, sans-serif';
+    ctx.fillStyle = muted;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('双腿俯视', insetX, insetY - 13);
+  }
+
+  const tagX = ox <= width / 2 ? detailX - 16 : 27;
+  const tagY = width < 415 && !flat ? oy + 26 : detailY + radius + 15;
+  ctx.font = '500 12px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ink;
+  if (width >= 415 || flat) {
+    const wash = ctx.createRadialGradient(detailX, detailY, 1, detailX, detailY, radius);
+    wash.addColorStop(0, mix(warm, 22));
+    wash.addColorStop(1, mix(warm, 4));
+    path([zero, point((detailX - radius - ox) / scale, (oy - detailY) / scale)],
+      null, mix(warm, 68), 0.8);
+    ctx.beginPath();
+    ctx.arc(detailX, detailY, radius, 0, Math.PI * 2);
+    ctx.fillStyle = wash;
+    ctx.fill();
+    ctx.strokeStyle = mix(warm, 50);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(detailX, detailY, radius + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = mix(warm, 27);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(detailX, detailY);
+    ctx.scale(radius / 31, radius / 31);
+    ctx.rotate(-0.10);
+    for (const offset of [-13, 10]) {
+      ctx.beginPath();
+      ctx.moveTo(-22, offset - 2);
+      ctx.lineTo(-14, offset - 7);
+      ctx.bezierCurveTo(-2, offset - 7, 20, offset - 9, 20, offset - 1);
+      ctx.bezierCurveTo(22, offset + 11, 8, offset + 9, -3, offset + 8);
+      ctx.lineTo(-14, offset + 5);
+      ctx.closePath();
+      ctx.fillStyle = mix(blue, 10);
+      ctx.fill();
+      ctx.strokeStyle = mix(blue, 66);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(4, 2, 15, 3.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = mix(warm, 70);
+    ctx.fill();
+    ctx.strokeStyle = warm;
+    ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    ctx.fillText('L4 / L5', detailX, detailY + radius + 15);
+  } else {
+    ctx.textAlign = 'left';
+    ctx.fillText('L4/L5', tagX, tagY);
+    path([zero, point((tagX - 4 - ox) / scale, (oy - tagY) / scale)], null, mix(warm, 70), 0.8);
+  }
+}
+function mountLab(root) {
+  const storageKey = 'lumbar-load-lab.v1';
+  const units = { age: ' 岁', height: ' cm', mass: ' kg', arm: ' mm', preload: ' N',
+                  tilt: '°', disc: '°', support: '%', load: ' kg', bias: ' cm', pillow: ' cm',
+                  leftRise: '°', rightRise: '°', leftKnee: '°', rightKnee: '°' };
+  const measures = { compression: 'N', shear: 'N', moment: 'N·m' };
+  const modeTags = { sit: '坐', stand: '站', lie: '躺' };
+  const signed = new Set(['tilt', 'disc', 'bias', 'pillow', 'leftRise', 'rightRise']);
+  const by = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const setRead = (key, value) => { by('[data-read="' + key + '"]').textContent = value; };
+  const canvas = by('canvas');
+  const ctx = canvas.getContext('2d');
+  const poseSelect = by('#ll-pose');
+  const legChoice = by('[data-leg-choice]');
+  const followPelvis = by('[data-follow-pelvis]');
+  legChoice.replaceChildren(...Object.entries(legPresets).map(([key, entry]) => new Option(entry.name, key)));
+  const measureSelect = by('#ll-measure');
+  const barList = by('.ll-bar-list');
+  const rows = new Map();
+  const bodyInputs = all('[data-body]');
+  const sexButtons = all('[data-sex]');
+  const poseInputs = all('[data-posture]');
+  const modeButtons = all('[data-mode]');
+  const toleranceBox = by('.ll-tolerance');
+  const toleranceBar = by('[data-read="toleranceBar"]');
+
+  let state = { key: 'sitSlouch', measure: 'compression', body: { ...defaults }, overrides: {} };
+  let current;
+  let pose;
+  let drawScheduled = false;
+  const valueOf = (key, value) => (signed.has(key) && value > 0 ? '+' : '') + value + units[key];
+  function syncRange(input) {
+    if (input.type !== 'range') return;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const val = Number(input.value);
+    const pct = max > min ? clamp((val - min) / (max - min) * 100, 0, 100) : 0;
+    input.style.setProperty('--pct', pct.toFixed(2) + '%');
+  }
+  function formatNumber(value, key) {
+    const divisor = key === 'moment' ? 10 : 1;
+    const rounded = Math.round(value * divisor) / divisor || 0;
+    return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: key === 'moment' ? 1 : 0,
+      signDisplay: key === 'compression' ? 'auto' : 'exceptZero' }).format(rounded);
+  }
+  function format(value, key) {
+    return formatNumber(value, key) + ' ' + measures[key];
+  }
+  function setMetric(key, value) {
+    const target = by('[data-read="' + key + '"]');
+    const num = document.createElement('span');
+    num.className = 'll-num';
+    num.textContent = formatNumber(value, key);
+    const unit = document.createElement('span');
+    unit.className = 'll-unit';
+    unit.textContent = measures[key];
+    target.replaceChildren(num, unit);
+  }
+
+  function parameters(key) {
+    return { ...makePose(key), ...state.overrides[key] };
+  }
+
+  for (const [key, entry] of Object.entries(poses)) {
+    const row = document.createElement('button');
+    row.className = 'll-bar-row';
+    row.type = 'button';
+    row.addEventListener('click', () => choose(key));
+    const head = document.createElement('span');
+    head.className = 'll-bar-head';
+    const tag = document.createElement('span');
+    tag.className = 'll-mode-tag';
+    tag.dataset.modeTag = entry.mode;
+    tag.textContent = modeTags[entry.mode];
+    const name = document.createElement('span');
+    name.className = 'll-bar-name';
+    name.textContent = entry.name;
+    head.append(tag, name);
+    const track = document.createElement('span');
+    track.className = 'll-track';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('span');
+    bar.className = 'll-bar';
+    track.append(bar);
+    const value = document.createElement('span');
+    value.className = 'll-bar-value tabular-nums';
+    row.append(head, track, value);
+    barList.append(row);
+    rows.set(key, { row, bar, value });
+  }
+
+  function render() {
+    pose = parameters(state.key);
+    current = solve(state.body, pose);
+    if (poseSelect.dataset.mode !== pose.mode) {
+      poseSelect.replaceChildren(...Object.entries(poses).filter(([, value]) => value.mode === pose.mode)
+        .map(([key, value]) => new Option(value.name, key)));
+      poseSelect.dataset.mode = pose.mode;
+    }
+    poseSelect.value = state.key;
+    measureSelect.value = state.measure;
+    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === pose.mode)));
+    sexButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sex === state.body.sex)));
+    for (const input of bodyInputs) {
+      const key = input.dataset.body;
+      input.value = state.body[key];
+      if (input.type === 'range') {
+        const label = valueOf(key, state.body[key]);
+        by('[data-value="' + key + '"]').textContent = label;
+        input.setAttribute('aria-valuetext', label);
+        syncRange(input);
+      }
+    }
+    for (const input of poseInputs) {
+      const key = input.dataset.posture;
+      if (key === 'tilt') [input.min, input.max] = pose.range ?? [-90, 90];
+      const match = /^(left|right)(Rise|Knee)$/.exec(key);
+      const legValue = match && current.legs?.[match[1]][match[2].toLowerCase()];
+      const value = pose[key] ?? (match ? legValue ?? +input.min : 0);
+      input.value = value;
+      const label = valueOf(key, value);
+      by('[data-value="' + key + '"]').textContent = label;
+      input.setAttribute('aria-valuetext', label);
+      syncRange(input);
+    }
+    by('[data-field="tilt"]').hidden = pose.mode === 'lie';
+    by('[data-field="load"]').hidden = pose.mode === 'lie';
+    by('[data-field="support"]').hidden = !pose.contact;
+    by('[data-field="bias"]').hidden = pose.contact !== 'bed';
+    by('[data-field="pillow"]').hidden = pose.contact !== 'bed';
+    by('[data-field="legs"]').hidden = !current.legs;
+    legChoice.value = pose.legPreset ?? 'feet';
+    followPelvis.checked = Boolean(pose.followPelvis);
+    if (current.legs) {
+      const baseline = { ...pose, legPreset: 'feet' };
+      for (const key of Object.keys(legLimits)) delete baseline[key];
+      const change = Math.round(current.compression - solve(state.body, baseline).compression);
+      const pelvis = current.legs.pelvis.toFixed(1);
+      const passive = current.passiveMoment > 0.05
+        ? ' · 被动组织分担 ' + current.passiveMoment.toFixed(1) + ' N·m，韧带拉力约 ' + Math.round(current.ligamentForce) + ' N'
+        : current.legs.passiveMoment > 0.05 ? ' · 外力矩不朝屈曲方向，被动组织不分担' : '';
+      setRead('legEffect', '骨盆后倾 ' + pelvis + '°' + passive + ' · 相比双脚落地，压缩力 ' +
+        (change > 0 ? '+' : '') + change + ' N');
+    }
+
+    setRead('supportLabel', { desk: '桌面分担力矩', back: '靠背分担力矩', bed: '床面承重比例' }[pose.contact] ?? '');
+    const profileSex = state.body.sex === 'female' ? '女性' : '男性';
+    setRead('profile', profileSex + '参数 · ' + current.sample.label + ' · 等效肌肉力臂 ' +
+      Math.round(current.muscleArm * 1000) + ' mm');
+
+    const strengthKN = (current.strength / 1000).toFixed(1);
+    setRead('strengthRef', '· 同龄均值 ' + strengthKN + ' kN');
+    if (current.compression > 0) {
+      const pct = Math.round(current.strengthRatio * 100);
+      const zone = current.strengthRatio >= 0.60 ? 'high' : current.strengthRatio >= 0.35 ? 'mid' : 'low';
+      toleranceBox.dataset.zone = zone;
+      setRead('tolerancePct', pct + '%');
+      toleranceBar.style.width = clamp(current.strengthRatio * 100, 0, 100).toFixed(1) + '%';
+      setRead('tolerance', '压缩力占同性别同龄腰椎平均极限抗压强度的比例（Jäger 2018 尸检回归）。个体差异很大，仅用于情景比较。');
+    } else {
+      toleranceBox.dataset.zone = 'none';
+      setRead('tolerancePct', '受拉');
+      toleranceBar.style.width = '0%';
+      setRead('tolerance', '当前截面受拉，不与极限抗压强度比较。');
+    }
+
+    setRead('weight', format(magnitude(current.weightForce), 'compression'));
+    setRead('contactForce', format(magnitude(current.supportForce), 'compression'));
+    setRead('reactionForce', format(magnitude(current.reaction), 'compression'));
+    setRead('axialLabel', current.compression < -0.5 ? '腰椎拉伸力' : '腰椎压缩力');
+    for (const key of Object.keys(measures)) setMetric(key, current[key]);
+    const plane = pose.coronal ? '冠状面投影' : '矢状面投影';
+    by('.ll-plane').textContent = plane + ' · 方向示意';
+    canvas.setAttribute('aria-label', profileSex + '示意，' + pose.name + (current.legs ? '，' + legPresets[legChoice.value].name : '') + '，' + plane + '，标出 L4/L5、重力、接触反力及截面反力方向');
+    const shearDirection = pose.coronal ? '朝身体上侧为正' : '朝体前为正';
+    const momentDirection = pose.coronal ? '随图中坐标取正负' : pose.mode === 'lie' ? '对图中转轴取正负' : '前屈为正';
+    setRead('detail', '滑动力' + shearDirection + ' · 弯转力矩' + momentDirection);
+    setRead('sensitivity', '仅变化肌肉力臂（男性基准 50–75 mm' + (state.body.sex === 'female' ? '，女性按 0.9 倍计' : '') +
+      '）时，沿截面轴向的受力为 ' + Math.round(current.sensitivity[0]) + '～' + Math.round(current.sensitivity[1]) + ' N。');
+
+    const comparison = Object.keys(poses).map(key => [key, solve(state.body, parameters(key))[state.measure]]);
+    const hasSign = state.measure !== 'compression' || comparison.some(([, value]) => value < 0);
+    const max = Math.max(1, ...comparison.map(([, value]) => Math.abs(value)));
+    barList.classList.toggle('ll-barsigned', hasSign);
+    for (const [key, value] of comparison) {
+      const row = rows.get(key);
+      const selected = state.key === key;
+      row.row.classList.toggle('is-current', selected);
+      row.row.setAttribute('aria-pressed', String(selected));
+      row.value.textContent = format(value, state.measure);
+      const fraction = Math.abs(value) / max * (hasSign ? 50 : 100);
+      row.bar.style.width = fraction + '%';
+      row.bar.style.left = (hasSign ? 50 - (value < 0 ? fraction : 0) : 0) + '%';
+    }
+    const chartNote = state.measure === 'shear'
+      ? '中线为零。坐、站、仰卧和俯卧沿前后轴分解，侧卧沿左右轴分解。'
+      : state.measure === 'moment'
+        ? '中线为零。侧卧的弯转力矩位于冠状面。'
+        : hasSign ? '中线为零，正值表示压缩，负值表示拉伸。'
+          : '各姿势保留各自的角度、支撑和手持质量设置。';
+    setRead('chartNote', chartNote);
+    scheduleDraw();
+  }
+
+  function savedState(saved) {
+    if (!saved || typeof saved !== 'object' || !Object.hasOwn(poses, saved.key)) return;
+    const body = { ...defaults };
+    if (['female', 'male'].includes(saved.body?.sex)) body.sex = saved.body.sex;
+    for (const input of bodyInputs) {
+      const name = input.dataset.body;
+      const value = saved.body?.[name];
+      if (input.type === 'range' && Number.isFinite(value)) body[name] = clamp(value, +input.min, +input.max);
+    }
+    const overrides = {};
+    for (const [key, entry] of Object.entries(poses)) {
+      const preset = saved.overrides?.[key];
+      if (!preset || typeof preset !== 'object') continue;
+      overrides[key] = {};
+      const limits = { tilt: entry.range ?? [entry.tilt, entry.tilt], disc: [-25, 25],
+                       support: [0, 100], load: [0, 20], bias: [-8, 8], pillow: [-5, 6], ...legLimits };
+      for (const [name, [low, high]] of Object.entries(limits)) {
+        if (Number.isFinite(preset[name])) overrides[key][name] = clamp(preset[name], low, high);
+      }
+      if (Object.hasOwn(legPresets, preset.legPreset)) overrides[key].legPreset = preset.legPreset;
+      if (typeof preset.followPelvis === 'boolean') overrides[key].followPelvis = preset.followPelvis;
+    }
+    state = { key: saved.key, measure: Object.hasOwn(measures, saved.measure) ? saved.measure : 'compression', body, overrides };
+  }
+  function persist() {
+    const modelContent = { ...state };
+    if (window.openai?.setWidgetState) {
+      window.openai.setWidgetState({ modelContent, privateContent: null }).catch(() => {});
+      return;
+    }
+    try { window.localStorage.setItem(storageKey, JSON.stringify(modelContent)); } catch {}
+  }
+  function choose(key) {
+    if (!Object.hasOwn(poses, key)) return;
+    state.key = key;
+    render();
+    persist();
+  }
+  modeButtons.forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.mode === poses[state.key].mode) return;
+    choose(Object.keys(poses).find(key => poses[key].mode === button.dataset.mode));
+  }));
+  sexButtons.forEach(button => button.addEventListener('click', () => {
+    const next = button.dataset.sex;
+    if (next === state.body.sex || !Object.hasOwn(sexDefaults, next)) return;
+    const before = sexDefaults[state.body.sex];
+    if (state.body.height === before.height && state.body.mass === before.mass)
+      Object.assign(state.body, sexDefaults[next]);
+    state.body.sex = next;
+    render();
+    persist();
+  }));
+  poseSelect.addEventListener('change', () => choose(poseSelect.value));
+  legChoice.addEventListener('change', () => {
+    const preset = state.overrides[state.key] ??= {};
+    for (const key of Object.keys(legLimits)) delete preset[key];
+    preset.legPreset = legChoice.value;
+    render();
+    persist();
+  });
+  followPelvis.addEventListener('change', () => {
+    const preset = state.overrides[state.key] ??= {};
+    preset.followPelvis = followPelvis.checked;
+    render();
+    persist();
+  });
+  measureSelect.addEventListener('change', () => {
+    state.measure = measureSelect.value;
+    render();
+    persist();
+  });
+  bodyInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      state.body[input.dataset.body] = input.type === 'range' ? Number(input.value) : input.value;
+      render();
+    });
+    input.addEventListener('change', persist);
+  });
+  poseInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      state.overrides[state.key] ??= {};
+      state.overrides[state.key][input.dataset.posture] = Number(input.value);
+      render();
+    });
+    input.addEventListener('change', persist);
+  });
+  window.addEventListener('openai:set_globals', event => {
+    if (event.detail?.globals?.widgetState?.modelContent) {
+      savedState(event.detail.globals.widgetState.modelContent);
+      render();
+    }
+  });
+
+  function scheduleDraw() {
+    if (drawScheduled || !ctx) return;
+    drawScheduled = true;
+    requestAnimationFrame(() => {
+      drawScheduled = false;
+      draw();
+    });
+  }
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const pixelRatio = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * pixelRatio);
+    const pixelHeight = Math.round(height * pixelRatio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    const style = getComputedStyle(root);
+    const colors = ['neutral', 'muted', 'bg', 'border', 'bone', 'gold', 'teal', 'violet'];
+    const palette = Object.fromEntries(colors.map(name => {
+      canvas.style.color = style.getPropertyValue('--ll-' + name).trim();
+      return [name, getComputedStyle(canvas).color];
+    }));
+    drawScene(ctx, { width, height, palette, pose, result: current, sex: state.body.sex });
+  }
+
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleDraw).observe(canvas);
+  window.addEventListener('resize', scheduleDraw);
+  new MutationObserver(scheduleDraw).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+  const saved = window.openai?.widgetState;
+  if (saved) {
+    savedState(saved.modelContent ?? saved);
+  } else if (!window.openai?.setWidgetState) {
+    try { savedState(JSON.parse(window.localStorage.getItem(storageKey))); } catch {}
+  }
+  render();
+}
+const root = document.getElementById('lumbar-load-lab');
+if (root) mountLab(root);
+})();
+</script>
+</body>
+</html>

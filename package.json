@@ -1,0 +1,12 @@
+{
+  "name": "lumbar-load-lab",
+  "version": "0.2.1",
+  "private": true,
+  "description": "A dependency-free educational simulator for static adult L4/L5 loading.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check && node --test"
+  }
+}
