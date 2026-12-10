@@ -1,0 +1,192 @@
+<div id="lumbar-load-lab" lang="zh-CN">
+  <header class="ll-header">
+    <p class="ll-eyebrow">L4/L5 · 二维静态力学模拟</p>
+    <h1>成人腰椎受力实验室</h1>
+  </header>
+
+  <div class="ll-picker">
+    <div class="ll-modes ll-segmented" role="group" aria-label="姿势类别">
+      <button class="btn" type="button" data-mode="sit" aria-pressed="true">坐姿</button>
+      <button class="btn" type="button" data-mode="stand" aria-pressed="false">站姿</button>
+      <button class="btn" type="button" data-mode="lie" aria-pressed="false">躺姿</button>
+    </div>
+    <select class="form-select" id="ll-pose" aria-label="具体姿势"></select>
+  </div>
+
+  <div class="ll-workbench">
+    <section class="ll-scene" aria-label="当前姿势与力">
+      <div class="ll-stage">
+        <div class="ll-art">
+          <canvas role="img" aria-label="人体姿势与 L4/L5 受力方向"></canvas>
+          <span class="ll-plane text-small"></span>
+        </div>
+        <div class="ll-legend text-small" aria-label="受力方向图例">
+          <span><i class="ll-focus"></i>L4/L5</span>
+          <span><i class="ll-gravity"></i>重力 <strong class="tabular-nums" data-read="weight"></strong></span>
+          <span><i class="ll-support"></i>接触反力 <strong class="tabular-nums" data-read="contactForce"></strong></span>
+          <span><i class="ll-reaction"></i>截面反力 <strong class="tabular-nums" data-read="reactionForce"></strong></span>
+        </div>
+      </div>
+
+      <div class="viz-grid ll-metrics" aria-live="polite" aria-atomic="true">
+        <div class="card viz-stat ll-stat-axial">
+          <span data-read="axialLabel">腰椎压缩力</span>
+          <div class="viz-stat-value tabular-nums" data-read="compression"></div>
+        </div>
+        <div class="card viz-stat ll-stat-shear">
+          <span>椎间滑动力</span>
+          <div class="viz-stat-value tabular-nums" data-read="shear"></div>
+        </div>
+        <div class="card viz-stat ll-stat-moment">
+          <span>弯转力矩</span>
+          <div class="viz-stat-value tabular-nums" data-read="moment"></div>
+        </div>
+      </div>
+
+      <div class="card ll-tolerance" data-zone="low" aria-live="polite">
+        <div class="ll-tolerance-head">
+          <span class="ll-tolerance-title">抗压强度占比 <span class="text-small text-muted" data-read="strengthRef"></span></span>
+          <span class="ll-tolerance-pct tabular-nums" data-read="tolerancePct"></span>
+        </div>
+        <div class="ll-tolerance-track" aria-hidden="true">
+          <span class="ll-tolerance-fill" data-read="toleranceBar"></span>
+          <i class="ll-tolerance-mark" style="left: 35%"></i>
+          <i class="ll-tolerance-mark" style="left: 60%"></i>
+        </div>
+        <p class="ll-tolerance-note text-small text-muted" data-read="tolerance"></p>
+      </div>
+
+      <p class="ll-note text-small text-muted" data-read="detail"></p>
+    </section>
+
+    <aside class="ll-controls" aria-label="模型输入">
+      <div class="ll-fields">
+        <div class="ll-section-head">
+          <h2>成人体型</h2>
+          <span class="ll-step-tag">01</span>
+        </div>
+        <div class="ll-dimensions">
+          <div class="ll-field-box">
+            <span class="ll-label-row"><span>性别参数组</span></span>
+            <div class="ll-segmented ll-sex-toggle" role="group" aria-label="性别参数组">
+              <button class="btn" type="button" data-sex="female" aria-pressed="false">女性</button>
+              <button class="btn" type="button" data-sex="male" aria-pressed="true">男性</button>
+            </div>
+          </div>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>年龄</span><span class="ll-val tabular-nums" data-value="age"></span></span>
+            <input class="form-range" data-body="age" type="range" min="18" max="85" value="35">
+          </label>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>身高</span><span class="ll-val tabular-nums" data-value="height"></span></span>
+            <input class="form-range" data-body="height" type="range" min="145" max="200" value="175">
+          </label>
+          <label class="form-label ll-range-field">
+            <span class="ll-label-row"><span>体重</span><span class="ll-val tabular-nums" data-value="mass"></span></span>
+            <input class="form-range" data-body="mass" type="range" min="40" max="135" value="70">
+          </label>
+        </div>
+        <p class="ll-callout text-small text-muted" data-read="profile"></p>
+      </div>
+
+      <div class="ll-fields">
+        <div class="ll-section-head">
+          <h2>姿势与支撑</h2>
+          <span class="ll-step-tag">02</span>
+        </div>
+        <div class="ll-dimensions">
+          <label class="form-label ll-range-field" data-field="tilt">
+            <span class="ll-label-row"><span>躯干倾角</span><span class="ll-val tabular-nums" data-value="tilt"></span></span>
+            <input class="form-range" data-posture="tilt" type="range">
+          </label>
+          <label class="form-label ll-range-field" data-field="support">
+            <span class="ll-label-row"><span data-read="supportLabel"></span><span class="ll-val tabular-nums" data-value="support"></span></span>
+            <input class="form-range" data-posture="support" type="range" min="0" max="100">
+          </label>
+          <label class="form-label ll-range-field" data-field="pillow">
+            <span class="ll-label-row"><span>枕面相对高度</span><span class="ll-val tabular-nums" data-value="pillow"></span></span>
+            <input class="form-range" data-posture="pillow" type="range" min="-5" max="6">
+          </label>
+          <label class="form-label ll-range-field" data-field="load">
+            <span class="ll-label-row"><span>手持质量</span><span class="ll-val tabular-nums" data-value="load"></span></span>
+            <input class="form-range" data-posture="load" type="range" min="0" max="20" step="0.5">
+          </label>
+        </div>
+        <details class="ll-advanced">
+          <summary class="cursor-interaction">高级参数</summary>
+          <div class="ll-dimensions">
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>截面偏角</span><span class="ll-val tabular-nums" data-value="disc"></span></span>
+              <input class="form-range" data-posture="disc" type="range" min="-25" max="25">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>力臂（男基准）</span><span class="ll-val tabular-nums" data-value="arm"></span></span>
+              <input class="form-range" data-body="arm" type="range" min="50" max="75">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>共同收缩</span><span class="ll-val tabular-nums" data-value="preload"></span></span>
+              <input class="form-range" data-body="preload" type="range" min="0" max="200" step="5">
+            </label>
+            <label class="form-label ll-range-field" data-field="bias">
+              <span class="ll-label-row"><span>床面作用点偏移</span><span class="ll-val tabular-nums" data-value="bias"></span></span>
+              <input class="form-range" data-posture="bias" type="range" min="-8" max="8">
+            </label>
+          </div>
+          <p class="text-small text-muted" data-read="sensitivity"></p>
+        </details>
+      </div>
+
+      <div class="ll-fields" data-field="legs">
+        <div class="ll-section-head">
+          <h2>腿姿与骨盆</h2>
+          <span class="ll-step-tag">03</span>
+        </div>
+        <label class="form-label">脚怎么放
+          <select class="form-select" data-leg-choice=""></select>
+        </label>
+        <label class="form-check">
+          <input type="checkbox" class="form-check-input" data-follow-pelvis="">
+          <span class="form-check-label">让上身随骨盆后移</span>
+        </label>
+        <p class="ll-callout text-small text-muted" data-read="legEffect"></p>
+        <details class="ll-advanced">
+          <summary class="cursor-interaction">调整左右腿角度</summary>
+          <div class="ll-dimensions">
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>左大腿抬角</span><span class="ll-val tabular-nums" data-value="leftRise"></span></span>
+              <input class="form-range" data-posture="leftRise" type="range" min="-25" max="63">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>左膝弯曲</span><span class="ll-val tabular-nums" data-value="leftKnee"></span></span>
+              <input class="form-range" data-posture="leftKnee" type="range" min="25" max="149">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>右大腿抬角</span><span class="ll-val tabular-nums" data-value="rightRise"></span></span>
+              <input class="form-range" data-posture="rightRise" type="range" min="-25" max="63">
+            </label>
+            <label class="form-label ll-range-field">
+              <span class="ll-label-row"><span>右膝弯曲</span><span class="ll-val tabular-nums" data-value="rightKnee"></span></span>
+              <input class="form-range" data-posture="rightKnee" type="range" min="25" max="149">
+            </label>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <section class="ll-compare" aria-label="各姿势受力比较">
+    <div class="ll-compare-top">
+      <div>
+        <h2>同一体型，不同姿势</h2>
+        <p class="text-small text-muted">点击任意一行切换预览</p>
+      </div>
+      <select class="form-select" id="ll-measure" aria-label="比较指标">
+        <option value="compression">腰椎压缩力</option>
+        <option value="shear">椎间滑动力</option>
+        <option value="moment">弯转力矩</option>
+      </select>
+    </div>
+    <div class="ll-bar-list" role="group" aria-label="九种姿势的受力比较"></div>
+    <p class="ll-note text-small text-muted" data-read="chartNote"></p>
+  </section>
+</div>
