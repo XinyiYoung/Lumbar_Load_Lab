@@ -328,6 +328,9 @@ export function mountLab(root) {
       canvas.style.color = style.getPropertyValue('--ll-' + name).trim();
       return [name, getComputedStyle(canvas).color];
     }));
+
+    const spotlight = style.getPropertyValue('--stage-spotlight').trim();
+    if (spotlight) palette.spotlight = spotlight;
     drawScene(ctx, { width, height, palette, pose, result: current, sex: state.body.sex });
   }
 

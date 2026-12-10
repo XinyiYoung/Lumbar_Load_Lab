@@ -76,7 +76,8 @@ function frame(seconds) {
   const theme = chapter.dark ? darkTheme : lightTheme;
   const palette = {
     neutral: theme.foreground, muted: theme['muted-foreground'], bg: theme.background,
-    bone: theme['viz-series-5'], gold: theme.orange, teal: theme.green, violet: theme.purple
+    bone: theme['viz-series-5'], gold: theme.orange, teal: theme.green, violet: theme.purple,
+    spotlight: chapter.dark ? undefined : theme['stage-tint']
   };
   const drawing = new VectorCanvas();
   drawScene(drawing, { width: stage.w, height: stage.h, palette, pose, result, sex: profile.sex });

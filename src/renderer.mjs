@@ -102,8 +102,8 @@ export function drawScene(ctx, { width, height, palette, pose, result: current, 
 
   // The dot field and soft ground shadow follow the world coordinate view.
   const atmosphere = ctx.createRadialGradient(ox, oy, 15, ox, oy, Math.max(width, height) * 0.70);
-  atmosphere.addColorStop(0, mix(blue, 17));
-  atmosphere.addColorStop(0.54, mix(blue, 7));
+  atmosphere.addColorStop(0, palette.spotlight ?? mix(blue, 17));
+  atmosphere.addColorStop(0.54, palette.spotlight ? mix(palette.spotlight, 48) : mix(blue, 7));
   atmosphere.addColorStop(1, bg);
   ctx.fillStyle = atmosphere;
   ctx.fillRect(0, 0, width, height);

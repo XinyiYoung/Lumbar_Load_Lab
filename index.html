@@ -277,36 +277,37 @@
 
 :root {
   color-scheme: light;
-  --page: #f8f6fc;
+  --page: #ffffff;
   --background: #ffffff;
-  --foreground: #231d33;
-  --muted-foreground: #625b75;
+  --foreground: #25272e;
+  --muted-foreground: #5a5e6a;
   --card: #ffffff;
-  --card-foreground: #29213c;
-  --border: #e5def2;
-  --border-strong: #cfc1e8;
-  --input: #f3eefb;
-  --ring: #6b48b5;
-  --viz-series-5: #7c5fc0;
+  --card-foreground: #2d3038;
+  --border: #e7e8ed;
+  --border-strong: #d7dae2;
+  --input: #f5f6f8;
+  --ring: #6c5892;
+  --viz-series-5: #73778b;
   --viz-series-4: #bc3f71;
   --orange: #bc3f71;
   --green: #8c6318;
-  --purple: #543794;
-  --lavender: #f4effd;
-  --lavender-border: #d5c6f0;
-  --blush: #fdf1f6;
-  --blush-border: #ecc8d8;
-  --butter: #fdf6e3;
-  --butter-border: #e8d6a3;
-  --link: #583c99;
-  --stage-tint: #f2ecfc;
-  --stage-grid: rgba(107, 72, 181, .085);
-  --shadow-soft: 0 10px 30px rgba(74, 52, 122, .06);
-  --shadow-pill: 0 1px 3px rgba(35, 29, 51, .10);
-  --zone-low: #6b48b5;
+  --purple: #514170;
+  --lavender: #faf9fc;
+  --lavender-border: #e3deec;
+  --blush: #fff9fb;
+  --blush-border: #efdae3;
+  --butter: #fffcf5;
+  --butter-border: #eee4ca;
+  --link: #54416f;
+  --stage-tint: #f5f6f9;
+  --stage-spotlight: var(--stage-tint);
+  --stage-grid: rgba(84, 93, 115, .062);
+  --shadow-soft: 0 10px 30px rgba(39, 47, 63, .048);
+  --shadow-pill: 0 1px 3px rgba(39, 47, 63, .08);
+  --zone-low: #6c5892;
   --zone-mid: #b87414;
   --zone-high: #c03566;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75l3.5-3.5' fill='none' stroke='%23625b75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75l3.5-3.5' fill='none' stroke='%235a5e6a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --font-size-base: 16px;
   font: 400 16px/1.55 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   background: var(--page);
@@ -339,6 +340,7 @@
   --butter-border: #594927;
   --link: #bda6f6;
   --stage-tint: #251f39;
+  --stage-spotlight: initial;
   --stage-grid: rgba(166, 137, 240, .10);
   --shadow-soft: 0 12px 32px rgba(0, 0, 0, .28);
   --shadow-pill: 0 1px 4px rgba(0, 0, 0, .35);
@@ -1216,8 +1218,8 @@ function drawScene(ctx, { width, height, palette, pose, result: current, sex }) 
 
   // The dot field and soft ground shadow follow the world coordinate view.
   const atmosphere = ctx.createRadialGradient(ox, oy, 15, ox, oy, Math.max(width, height) * 0.70);
-  atmosphere.addColorStop(0, mix(blue, 17));
-  atmosphere.addColorStop(0.54, mix(blue, 7));
+  atmosphere.addColorStop(0, palette.spotlight ?? mix(blue, 17));
+  atmosphere.addColorStop(0.54, palette.spotlight ? mix(palette.spotlight, 48) : mix(blue, 7));
   atmosphere.addColorStop(1, bg);
   ctx.fillStyle = atmosphere;
   ctx.fillRect(0, 0, width, height);
@@ -1873,6 +1875,9 @@ function mountLab(root) {
       canvas.style.color = style.getPropertyValue('--ll-' + name).trim();
       return [name, getComputedStyle(canvas).color];
     }));
+
+    const spotlight = style.getPropertyValue('--stage-spotlight').trim();
+    if (spotlight) palette.spotlight = spotlight;
     drawScene(ctx, { width, height, palette, pose, result: current, sex: state.body.sex });
   }
 
